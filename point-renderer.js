@@ -17,7 +17,6 @@
   uniform int pass;
   uniform vec2 viewport;
   uniform vec2 pointer;
-  uniform vec3 wave;
   uniform float motion;
   out vec4 ink;
   out float facing;
@@ -25,8 +24,9 @@
     vec3 a=vec3(p.x*camera.x+p.z*camera.y,p.y,-p.x*camera.y+p.z*camera.x);
     return vec3(a.x,a.y*camera.z-a.z*camera.w,a.y*camera.w+a.z*camera.z);
   }
+  ${window.DotWaves.glsl}
   void main() {
-    vec3 p=rotate(position);
+    vec3 p=rotate(displace(position));
     vec3 n=rotate(normal);
     float hasNormal=step(.1,length(normal));
     facing=mix(1.,dot(n,normalize(vec3(0.,0.,5.)-p)),hasNormal);
@@ -34,10 +34,8 @@
     vec2 screen=vec2(viewport.x*.5+p.x*projection.x*viewport.x*.5*perspective,
                      viewport.y*.5-p.y*projection.y*viewport.y*.5*perspective);
     float hover=max(0.,1.-length(screen-pointer)/80.)*.2*motion;
-    float d=length(screen-wave.xy);
-    float pulse=exp(-pow((d-wave.z*160.)/32.,2.))*max(0.,1.-wave.z/2.6)*motion;
     float light=mix(1.,.68+max(0.,n.z)*.34+max(0.,dot(n,normalize(vec3(-.5,.8,.4))))*.28,hasNormal);
-    ink=vec4(min(vec3(1.),color.rgb*(light+hover+pulse*.42)),color.a);
+    ink=vec4(min(vec3(1.),color.rgb*(light+hover)),color.a);
     float radius=style.x*dotScale*perspective;
     gl_PointSize=(pass==1 ? max(3.,radius*2.+1.6) : max(1.,radius*2.))*pixelRatio;
     float w=5.-p.z;
@@ -72,7 +70,7 @@
     const program=gl.createProgram();gl.attachShader(program,vs);gl.attachShader(program,fs);gl.linkProgram(program);
     if(!gl.getProgramParameter(program,gl.LINK_STATUS))throw new Error(gl.getProgramInfoLog(program));
     gl.deleteShader(vs);gl.deleteShader(fs);
-    const uniforms=Object.fromEntries(['camera','projection','pixelRatio','dotScale','pass','viewport','pointer','wave','motion'].map(k=>[k,gl.getUniformLocation(program,k)]));
+    const uniforms=Object.fromEntries(['camera','projection','pixelRatio','dotScale','pass','viewport','pointer','waveOrigin','waveDirection','waveAge','motion'].map(k=>[k,gl.getUniformLocation(program,k)]));
     const attributes=Object.fromEntries(['position','normal','color','style'].map(k=>[k,gl.getAttribLocation(program,k)]));
     const buffers=[];
     const bind=(name,values,size)=>{
@@ -107,7 +105,7 @@
         gl.viewport(0,0,canvas.width,canvas.height);gl.clearColor(0,0,0,0);gl.clearDepth(1);gl.depthMask(true);gl.colorMask(true,true,true,true);gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);
         gl.useProgram(program);gl.uniform4f(uniforms.camera,Math.cos(yaw),Math.sin(yaw),Math.cos(pitch),Math.sin(pitch));
         gl.uniform2f(uniforms.projection,2*scale/w,2*scale/h);gl.uniform2f(uniforms.viewport,w,h);gl.uniform1f(uniforms.pixelRatio,canvas.width/w);gl.uniform1f(uniforms.dotScale,dotScale*Math.max(.8,Math.min(1.3,scale/100)));
-        gl.uniform2f(uniforms.pointer,pointer.x,pointer.y);gl.uniform3f(uniforms.wave,wave?.x||0,wave?.y||0,wave?(now-wave.start)/1000:10);gl.uniform1f(uniforms.motion,calm?0:1);
+        gl.uniform2f(uniforms.pointer,pointer.x,pointer.y);gl.uniform3fv(uniforms.waveOrigin,wave?.origin||[0,0,0]);gl.uniform3fv(uniforms.waveDirection,wave?.direction||[0,0,1]);gl.uniform1f(uniforms.waveAge,wave?(now-wave.start)/1000:10);gl.uniform1f(uniforms.motion,calm?0:1);
         gl.enable(gl.DEPTH_TEST);gl.depthFunc(gl.LEQUAL);gl.disable(gl.BLEND);gl.colorMask(false,false,false,false);
         if(surface){gl.bindVertexArray(surface);gl.uniform1i(uniforms.pass,0);gl.drawElements(gl.TRIANGLES,indexCount,gl.UNSIGNED_INT,0);}
         gl.bindVertexArray(cloud);gl.uniform1i(uniforms.pass,1);gl.drawElements(gl.POINTS,shellIndices.length,gl.UNSIGNED_INT,0);

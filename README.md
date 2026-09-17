@@ -10,7 +10,7 @@ Navigation preserves `?tab=about`, `?tab=math`, `?tab=projects`, and `?tab=games
 
 ## Interaction
 
-Project sculptures slowly rotate. Aurora, Ohmlet, and Rocket Wake gently turn around a composed three-quarter view; dragging still allows a full inspection. Their surface normals and depth coverage keep nearer parts clear of geometry behind them. Drag horizontally to turn, or focus a sculpture and use arrow keys. A press or Enter sends an elastic ripple through the simpler sculptures. Aurora, Ohmlet, Rocket Wake, and mathematical diagrams use light pulses to preserve their geometry. The name retains its spring-based drag behavior. Motion pauses offscreen, in background tabs, or through the page's Pause motion control. Reduced-motion preferences default to paused; visitors can explicitly resume.
+Project sculptures slowly rotate. Aurora, Ohmlet, and Rocket Wake gently turn around a composed three-quarter view; dragging still allows a full inspection. Their surface normals and depth coverage keep nearer parts clear of geometry behind them. Drag horizontally to turn, or focus a sculpture and use arrow keys. A click, tap, or Enter sends a damped three-dimensional wave through every project and game sculpture. The impact attaches to a picked surface point; dots and depth surfaces share the same displacement before rotation and perspective. Each wave restores the original coordinates after 2.8 seconds. Mathematical diagrams keep their light-only pulse and fixed coordinates. The name retains its spring-based drag behavior. Idle motion pauses offscreen, in background tabs, or through the page's Pause motion control. Reduced-motion preferences default to paused. An explicit click can still launch one finite wave while idle rotation stays paused; Pause motion cancels an active wave.
 
 The layouts adapt to mobile widths. Vertical touch scrolling remains available on sculptures; horizontal dragging rotates them. Native tabs, disclosure controls, selects, ranges, keyboard focus, text explanations, and live calculation readouts accompany the canvases.
 
@@ -23,7 +23,8 @@ The layouts adapt to mobile widths. Vertical touch scrolling remains available o
 - `project-models.js`: deterministic resistor, voxel, reference-derived robot arm, game ball, and wake geometry.
 - `project-mesh-data.js`: packed surface samples and depth mesh from Rocket Wake’s deployed jet-ski asset.
 - `point-renderer.js`: WebGL2 point rendering with invisible depth surfaces; the canvas renderer remains a fallback.
-- `dot-scenes.js`: rendering, camera interaction, motion and lifecycle management.
+- `dot-waves.js`: shared object-space displacement field for GPU points, depth surfaces, and the Canvas fallback.
+- `dot-scenes.js`: surface picking, rendering, camera interaction, motion and lifecycle management.
 - `wordmark.js`, `identity-motion.js`: dotted name and interaction.
 - `papers/`: supplied manuscripts, E96 and E97 Lean sources, and reproducible finite-instance certificate.
 - `base.css`, `styles.css`: layout, color, type and responsive states.
