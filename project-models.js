@@ -69,29 +69,55 @@
   }
 
   function resistor() {
-    const out = [];
-    // A ceramic barrel with gently rounded shoulders, four painted bands,
-    // two metal end caps, and long bent axial leads.
-    for (let i = 0; i < 49; i++) {
-      const x = -0.76 + 1.52 * i / 48;
-      const shoulder = Math.max(0, (Math.abs(x) - 0.55) / 0.21);
-      const radius = 0.32 - 0.12 * shoulder * shoulder;
-      let color = C.light;
-      if (x > -0.51 && x < -0.36) color = C.copper;
-      if (x > -0.22 && x < -0.08) color = C.dark;
-      if (x > 0.06 && x < 0.20) color = C.teal;
-      if (x > 0.45 && x < 0.54) color = C.copper;
-      for (let j = 0; j < 32; j++) {
-        const theta = TAU * j / 32;
-        point(out, [x, radius * Math.cos(theta), radius * Math.sin(theta)], color, color === C.dark ? 1.2 : 1);
+    const points=[],positions=[],indices=[];
+    const ceramic='#e7dcaa',metal='#b9d1cd';
+    // A 1 kΩ, ±5% axial resistor: brown, black, red, then a spaced gold band.
+    const bands=[[-.55,-.39,'#af744f'],[-.25,-.09,'#344444'],[.055,.215,'#db6656'],[.59,.69,'#dab45d']];
+    const profile=[[-.91,.045],[-.90,.13],[-.86,.245],[-.80,.35],[-.72,.375],[-.64,.354],[-.55,.332],[.55,.332],[.64,.354],[.72,.375],[.80,.35],[.86,.245],[.90,.13],[.91,.045]];
+    const radius=x=>{
+      const j=Math.max(1,profile.findIndex(p=>p[0]>=x));
+      const a=profile[j-1],b=profile[j],t=(x-a[0])/(b[0]-a[0]);
+      return a[1]+(b[1]-a[1])*t;
+    };
+    const emit=(p,n,color,size=.86)=>{
+      positions.push(...p);points.push({x:p[0],y:p[1],z:p[2],nx:n[0],ny:n[1],nz:n[2],color,size,opacity:1,shell:true,part:'resistor'});
+    };
+    const connect=(base,rings,sides)=>{
+      for(let i=0;i<rings-1;i++)for(let j=0;j<sides;j++){
+        const a=base+i*sides+j,b=base+i*sides+(j+1)%sides,c=b+sides,d=a+sides;
+        indices.push(a,b,d,b,c,d);
+      }
+    };
+    const rings=73,sides=48;
+    for(let i=0;i<rings;i++){
+      const x=-.91+1.82*i/(rings-1),r=radius(x),delta=.001;
+      const slope=(radius(Math.min(.91,x+delta))-radius(Math.max(-.91,x-delta)))/(Math.min(.91,x+delta)-Math.max(-.91,x-delta));
+      const band=bands.find(b=>x>=b[0]&&x<=b[1]);
+      for(let j=0;j<sides;j++){
+        const t=TAU*j/sides,n=unit([-slope,Math.cos(t),Math.sin(t)]);
+        emit([x,r*Math.cos(t),r*Math.sin(t)],n,band?band[2]:ceramic,band?1.02:.88);
       }
     }
-    for (const sign of [-1, 1]) {
-      tube(out, [sign * 0.74, 0, 0], [sign * 0.80, 0, 0], 0.19, 3, 22, C.copper, true);
-      tube(out, [sign * 0.79, 0, 0], [sign * 1.25, 0, 0], 0.025, 20, 5, C.green);
-      tube(out, [sign * 1.25, 0, 0], [sign * 1.48, sign * -0.14, 0], 0.025, 12, 5, C.green);
+    connect(0,rings,sides);
+    // Continuous round tinned leads with gently formed ends and visible cut faces.
+    for(const sign of [-1,1]){
+      const base=positions.length/3,count=49,sides=10;
+      const path=t=>[sign*(.89+.91*t),-.20*Math.pow(Math.max(0,(t-.52)/.48),2),.055*Math.sin(t*Math.PI)];
+      for(let i=0;i<count;i++){
+        const t=i/(count-1),center=path(t),tangent=unit(sub(path(Math.min(1,t+.001)),path(Math.max(0,t-.001))));
+        const u=unit(cross(tangent,[0,0,1])),v=cross(tangent,u),r=.027;
+        for(let j=0;j<sides;j++){
+          const angle=TAU*j/sides,n=add(mul(u,Math.cos(angle)),mul(v,Math.sin(angle)));
+          emit(add(center,mul(n,r)),n,j<5?metal:'#8aa9a5',.68);
+        }
+      }
+      connect(base,count,sides);
+      const end=path(1),normal=unit(sub(end,path(.999)));
+      emit(end,normal,metal,.8);
+      const center=positions.length/3-1,last=base+(count-1)*sides;
+      for(let j=0;j<sides;j++)indices.push(center,last+j,last+(j+1)%sides);
     }
-    return out;
+    return {points,mesh:{positions:new Float32Array(positions),indices:new Uint32Array(indices)},flat:false};
   }
 
   function voxel() {
@@ -147,13 +173,13 @@
       return color.map((c,i)=>c*.8+[229,237,171][i]/255*.2);
     };
     // Equal-area Fibonacci samples avoid stacks of dots at the poles.
-    const count=4200,golden=Math.PI*(3-Math.sqrt(5));
+    const count=2400,golden=Math.PI*(3-Math.sqrt(5));
     for(let i=0;i<count;i++) {
       const y=1-2*(i+.5)/count,a=golden*i,r=Math.sqrt(1-y*y);
       const n=[-Math.cos(a)*r,y,Math.sin(a)*r];
       const u=((a/TAU)%1+1)%1,v=Math.acos(y)/Math.PI;
       const p=add(center,mul(n,radius));
-      out.push({x:p[0],y:p[1],z:p[2],nx:n[0],ny:n[1],nz:n[2],color:colorAt(u,v),size:.76,opacity:1,shell:true,part:'ball'});
+      out.push({x:p[0],y:p[1],z:p[2],nx:n[0],ny:n[1],nz:n[2],color:colorAt(u,v),size:.84,opacity:1,shell:true,part:'ball'});
     }
   }
   function boat() {

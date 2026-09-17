@@ -14,6 +14,15 @@
  if(v==='lenses'){const points=d.seed.map(p=>{const l=p.seedLens;return dot(l.xOverEpsilon/95,(l.yDisplacementOverEpsilonSquared/(p.class==='L'?23438:9074.5))*.85,p.class==='L'?C[0]:C[1],4);});const chosen=d.seed[Number(s.seed||0)];points[chosen.id].size=6;const selectedLabel={text:chosen.label,x:points[chosen.id].x,y:points[chosen.id].y,dy:-17};return{points,flat:true,labels:[...labels([['R seeds',-.92,1.1],['L seeds',.92,1.1]]),selectedLabel],note:'Anisotropic coordinate lenses: x/ε horizontally; (y+½)/ε² for L, (y−½)/ε² for R vertically. L range 0…23,438; R range −9,074.5…0. Distances and angles are not preserved. Selected '+chosen.label+': x/ε='+chosen.seedLens.xOverEpsilon+', vertical coordinate='+chosen.seedLens.yDisplacementOverEpsilonSquared+'.'};}
  if(v==='rotations'){return{points:d.subsetProducts.map(p=>dot(-1.4+p.angleScaled1e21/1.2070477741895562*2.8,0,C[0],2)),flat:true,labels:labels([['0',-1.4,-.4],['1.207',1.35,-.4],['angle × 10²¹',0,.6]]),note:'All 256 subset-rotation angles, magnified by 10²¹. The smallest certified separation is greater than 5.31 × 10⁻²⁷ radians; some dots still overlap.'};}
  const g=graph([[-1.08,.82],[-.36,.82],[.36,.82],[1.08,.82],[-1.08,-.65],[-.36,-.65],[.36,-.65],[1.08,-.65]],d.incidenceEdges.map(e=>[e.left,e.right]),['1','5','25','125','1,25','1,125','5,25','5,125']);g.points.slice(0,8).forEach((p,i)=>{p.color=i<4?C[0]:C[1];p.size=i===Number(s.seed||0)?6:3.6;});g.note='Exact incidence structure: 8 seeds and 8 edges. Positions are arranged for readability. Tiny rotations turn the selected incidences into exact unit pairs.';return g;},
+ erdos97(s={}){
+  const d=D.erdos97,k=Math.max(0,Math.min(34,Number(s.seed)||0)),neighbors=d.neighbors[k];
+  const positions=d.vertices.map((v,i)=>{const n=i%35;return[(i<35?-1.27:.55)+(n%5)*.18,.84-Math.floor(n/5)*.28];});
+  const g=graph(positions,neighbors.map(n=>[k,n]));
+  g.points.slice(0,70).forEach((p,i)=>{p.color=i===k?C[0]:neighbors.includes(i)?C[2]:dim;p.size=i===k?6.2:neighbors.includes(i)?5.2:2.1;});
+  g.labels=labels([['35 three-subsets',-.9,1.18],['35 four-subsets',.9,1.18],['S = '+d.vertices[k].label,0,-1.18]]);
+  g.note=`S=${d.vertices[k].label} is contained in ${neighbors.map(i=>d.vertices[i].label).join(', ')}. Four highlighted incidences; the full graph has 70 vertices and 140 edges, with degree 4 at every vertex. Layout is schematic.`;
+  return g;
+ },
  green47(s={}){const set=s.view==='quadratic'?D.green47.quadraticResidues:D.green47.obstruction;const verts=circle(11),g=graph(verts,[],Array.from({length:11},(_,i)=>String(i)));g.points.forEach((p,i)=>{p.color=set.includes(i)?(i===2?C[2]:C[0]):dim;p.size=set.includes(i)?5.5:2;});for(let i=0;i<220;i++){const a=i*tau/220;g.points.push(dot(Math.sin(a)*1.03,Math.cos(a)*1.03,dim,.65));}g.note=s.view==='quadratic'?'Q={0,1,3,4,5,9}. Six quadratic residues modulo 11.':'T={1,2,3,4,5,9}. M₁=2, M₂=4, while 2M₁²=8 (mod 11): the quadratic-image identity fails.';return g;},
  green51(s={}){const a=Number(s.a||0),b=Number(s.b||1),sum=a^b,g=graph(cube(),cubeEdges(),Array.from({length:8},(_,i)=>bin(i)));g.points.slice(0,8).forEach((p,i)=>{p.color=i===sum?C[2]:i<4?C[0]:i===7?dim:C[1];p.size=i===sum?7:i===7?2:4;});g.note=`${bin(a)} ⊕ ${bin(b)} = ${bin(sum)}. Gold = H={000,001,010,011}; copper = selected sum. The vertex 111 is absent from A+A.`;return g;},
  green40(s={}){const repaired=s.view!=='seed',g=graph(cube(),cubeEdges(),Array.from({length:8},(_,i)=>bin(i)));g.points.slice(0,8).forEach((p,i)=>{p.color=i===1?(repaired?C[2]:dim):C[0];p.size=i===1&&!repaired?2:4.5;});g.note=repaired?'After adding 001, all 8 syndromes are sums of at most two columns. The code {0000,1111} has covering radius 2.':'Γ={000,010,100,111}; Γ+Γ misses exactly 001, shown dimmed.';return g;},
@@ -32,6 +41,7 @@
  const nums=(n,start=0)=>Array.from({length:n},(_,i)=>[i+start,String(i+start)]);
  window.MathControls={
  math96:()=>select('view','View',[['incidence','Incidence graph'],['true-scale','True-scale geometry'],['lenses','Magnified seed coordinates'],['rotations','256 subset rotations']])+select('seed','Seed',D.math96.seed.map(p=>[p.id,p.label])),
+ erdos97:()=>select('seed','Three-element seed',D.erdos97.vertices.slice(0,35).map(v=>[v.index,v.label])),
  green47:()=>select('view','Residue set',[['obstruction','Replace 0 with 2'],['quadratic','Original squares']]),
  green51:()=>select('a','First vector',[0,1,2,4].map(n=>[n,bin(n)]))+select('b','Second vector',[1,0,2,4].map(n=>[n,bin(n)])),
  green40:()=>select('view','Construction',[['seed','Seed sumset'],['repaired','Add the missing column']]),
