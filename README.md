@@ -18,10 +18,12 @@ Open <http://localhost:8080>. The site opens on About Me. Section links use `?ta
 - `app.js` — content, section navigation, and terminal commands.
 - `base.css` and `styles.css` — shared and portfolio-specific styles.
 - `wordmark.js` — the dotted name’s text fallback.
-- `identity-motion.js` — pointer interaction, click/tap waves, and the re-form effect.
+- `identity-motion.js` — gentle idle motion, cursor interaction, press-and-drag pulling, and click/tap waves.
 - `favicon.svg` — terminal favicon.
 
-The animation respects reduced-motion preferences, supports keyboard-triggered waves, and pauses when the name is offscreen or the page is hidden. Add `&still=1` to a section URL to preview the static mode.
+The dots drift and brighten subtly while idle. Pressing starts a ripple; holding and dragging pulls nearby dots, and releasing lets them spring back. Cursor interaction remains active during idle motion. There is no replay control.
+
+The animation respects reduced-motion preferences, supports keyboard-triggered waves, and pauses when the name is offscreen or the page is hidden. Idle rendering runs at 30 frames per second, with a higher rate during interaction. Add `&still=1` to a section URL to preview the static mode.
 
 Google Fonts supplies IBM Plex Mono and Space Grotesk; the page uses local fallback fonts when those requests are unavailable.
 
