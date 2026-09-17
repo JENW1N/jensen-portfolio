@@ -344,51 +344,6 @@
       }
     }
 
-    // Measured photo landmarks: lower-right shoulder, elbow at left, wrist
-    // above/right. The central photographed arm carries NO gripper or paddle.
-    const shoulder = [0.055, -0.745, 0];
-    const elbow = [-0.72, 0.055, 0];
-    const wrist = [0.145, 0.748, 0];
-
-    // The long low base is much wider than the earlier generic pedestal.
-    // The servo boxes sit side-by-side; the shoulder bracket is offset right.
-    box([-0.21, -1.20, 0], [1.12, 0.065, 0.52], 0, palette.dark, 0.033, true);
-    box([-0.25, -1.025, 0.028], [0.305, 0.282, 0.22], 0, palette.green, 0.031);
-    box([0.115, -1.015, -0.026], [0.272, 0.312, 0.24], 0, palette.dark, 0.032);
-    // Small base bracket beside the rectangular actuator, visibly hollow.
-    const baseBracket = [[-0.085,-0.16],[0.082,-0.16],[0.082,0.125],[-0.085,0.16]];
-    const bracketHole = [[-0.048,-0.10],[0.044,-0.10],[0.044,0.068],[-0.048,0.09]];
-    for (const z of [-0.16,0.14]) planarPlate([-0.50,-1.025,0],[1,0,0],baseBracket,[bracketHole],z,0.024,palette.teal,0.024);
-    // A slim rounded shoulder cheek replaces the old squat circular tower.
-    for (const z of [-0.155,0.155]) planarPlate([0.052,-0.886,0],[0,1,0],[[-0.16,-0.105],[0.145,-0.105],[0.205,-0.055],[0.205,0.055],[0.14,0.105],[-0.16,0.105]],[],z,0.025,palette.dark,0.027);
-    for (let i=0;i<9;i++) dottedLine([-0.368+i*0.028,-1.139,0.143],[-0.368+i*0.028,-0.924,0.143],palette.green,0.020,0.49,0.9);
-    for (const x of [-0.69,0.26]) for (const z of [-0.206,0.206]) for (let k=0;k<12;k++) {
-      const angle=tau*k/12;
-      emit([x+0.021*Math.cos(angle),-1.161,z+0.021*Math.sin(angle)],palette.copper,[0,1,0],0.61,1);
-    }
-
-    // Two narrow long rails per link, with true triangular bays and a
-    // substantial air gap between front and back plates.
-    truss(shoulder,elbow,0.108,3,0.232);
-    truss(elbow,wrist,0.099,3,0.222);
-    joint(shoulder,0.108,0.293,-0.04);
-    joint(elbow,0.094,0.283,-0.64);
-    joint(wrist,0.089,0.269,0.62);
-
-    // The photographed bare wrist has two angled rectangular motor blocks,
-    // then a small coaxial mounting flange. Servo body proportions follow
-    // the manufacturer's 45.22 × 24.72 × 35 mm housing drawing.
-    const wristAxis=normalize([0.60,-0.80,0]), wristCross=[0.80,0.60,0];
-    const wristAngle=Math.atan2(wristAxis[1],wristAxis[0]);
-    const firstWrist=[0.303,0.600,0];
-    box(firstWrist,[0.261,0.143,0.202],wristAngle,palette.dark,0.027);
-    const secondWrist=[0.474,0.398,0.015];
-    box(secondWrist,[0.245,0.139,0.192],wristAngle,palette.teal,0.026);
-    for(const c of [firstWrist,secondWrist]) for(const face of [-1,1]) {
-      for(const u of [-0.091,0.091]) for(const v of [-0.051,0.051]) screw(add(c,add(scale(wristAxis,u),add(scale(wristCross,v),[0,0,face*0.111]))),0.009,face);
-      // Shallow lid seam across the motor, not decorative circular rings.
-      dottedLine(add(c,add(scale(wristAxis,-0.065),add(scale(wristCross,-0.070),[0,0,face*0.102]))),add(c,add(scale(wristAxis,-0.065),add(scale(wristCross,0.070),[0,0,face*0.102]))),palette.cream,0.018,0.48);
-    }
     function orientedTube(a,b,radius,color,rings=6,sides=28) {
       const axis=normalize(subtract(b,a)), u=normalize(cross(axis,Math.abs(axis[2])<0.85?[0,0,1]:[0,1,0])), v=cross(axis,u);
       for(let k=0;k<rings;k++) for(let j=0;j<sides;j++) {
@@ -400,94 +355,187 @@
         emit(add(c,scale(radial,radius*k/3)),k===3?palette.cream:color,scale(axis,sign),0.58,1,true);
       }
     }
-    const flangeA=add(secondWrist,scale(wristAxis,0.14)),flangeB=add(secondWrist,scale(wristAxis,0.222));
-    orientedTube(flangeA,flangeB,0.064,palette.dark,6,26);
-    orientedTube(add(flangeB,scale(wristAxis,0.002)),add(flangeB,scale(wristAxis,0.030)),0.091,palette.teal,3,28);
-    orientedTube(add(flangeB,scale(wristAxis,0.030)),add(flangeB,scale(wristAxis,0.069)),0.034,palette.copper,4,18);
 
-    // The wire follows the OUTSIDE of each link and loops over the top
-    // wrist, as in the photograph; it does not bisect the triangular bays.
-    const armWire=[[-0.56,-1.224,0.20],[-0.88,-1.21,0.20],[-0.94,-1.145,0.21],[-0.85,-1.11,0.21],[-0.55,-1.13,0.215],[0.05,-1.20,0.20],[0.21,-1.135,0.205],[0.16,-0.98,0.195],[-0.006,-0.585,0.17],[-0.62,0.024,0.162],[-0.80,0.095,0.162],[-0.83,0.217,0.16],[-0.71,0.307,0.16],[0.035,0.887,0.157],[0.173,0.932,0.15],[0.348,0.801,0.149],[0.439,0.584,0.14]];
-    cable(armWire,palette.copper,0,0.66);
-    cable(armWire.map(p=>[p[0]+0.012,p[1]-0.012,p[2]]),palette.cream,0.007,0.46);
-    for(const q of [[-0.20,-0.38,0.173],[-0.45,-0.135,0.17],[-0.43,0.539,0.163],[-0.12,0.785,0.16]]) dottedLine(add(q,[-0.015,-0.015,0.003]),add(q,[0.015,0.015,0.003]),palette.dark,0.008,0.72);
-
-    // Detached CLAW, enlarged like the image's upper-left inset. The near
-    // jaw is a broad triangular cheek with a large triangular opening;
-    // its far opposing jaw is long and narrow, leaving a visible pinch gap.
-    part='claw';
-    const clawPivot=[-1.25,1.105,0.02],clawDirection=normalize([-0.62,-0.785,0]),clawCross=[0.785,-0.62,0];
-    const clawAngle=Math.atan2(clawDirection[1],clawDirection[0]);
-    const jawShape=[[-0.13,-0.072],[-0.026,-0.14],[0.142,-0.126],[1.060,-0.050],[1.102,0.028],[0.667,0.377],[0.345,0.323],[0.006,0.104]];
-    const jawAperture=[[0.250,0.003],[0.925,0.013],[0.612,0.250],[0.377,0.219]];
-    planarPlate(clawPivot,clawDirection,jawShape,[jawAperture],0.177,0.045,palette.green,0.019);
-    // A smaller rear matching triangle supplies real thickness/perspective;
-    // it is deliberately offset and more slender than the near jaw.
-    const backOrigin=add(clawPivot,scale(clawCross,-0.17));
-    const backShape=[[-0.11,-0.060],[0.026,-0.087],[1.048,-0.040],[1.087,0.017],[0.621,0.18],[0.184,0.13]];
-    const backHole=[[0.30,0.005],[0.88,0.008],[0.59,0.105]];
-    planarPlate(backOrigin,clawDirection,backShape,[backHole],-0.153,0.038,palette.teal,0.021);
-    // Cross-ribs stop at the hinge and heel. They never fill the open jaw.
-    box(add(clawPivot,scale(clawDirection,0.18)),[0.13,0.114,0.345],clawAngle,palette.dark,0.030);
-    box(add(clawPivot,add(scale(clawDirection,0.32),scale(clawCross,0.22))),[0.256,0.172,0.255],clawAngle,palette.dark,0.026);
-    // Rectangular mount at the rear and its hanging rotary coupling.
-    const clawMount=[-1.625,1.335,-0.038];
-    box(clawMount,[0.435,0.050,0.326],-0.035,palette.teal,0.026);
-    box([-1.41,1.225,-0.015],[0.316,0.077,0.18],-0.67,palette.dark,0.027);
-    orientedTube([-1.635,1.306,-0.038],[-1.635,1.155,-0.038],0.102,palette.green,9,30);
-    orientedTube([-1.635,1.154,-0.038],[-1.635,1.108,-0.038],0.074,palette.dark,4,27);
-    // Shallow hinge, mounting bolts, and serrated gripping edges.
-    axialCylinder(clawPivot,0.127,0.426,palette.teal,35,5);
-    for(const z of [-0.222,0.244]) {
-      screw(add(clawPivot,[0,0,z]),0.020,z>0?1:-1);
-      for(let k=0;k<5;k++) {
-        const angle=tau*k/5+0.32;
-        screw(add(clawPivot,[0.090*Math.cos(angle),0.090*Math.sin(angle),z]),0.012,z>0?1:-1);
+    function triangle(a,b,c,color,spacing=0.029) {
+      const normal=normalize(cross(subtract(b,a),subtract(c,a)));
+      const n=Math.max(2,Math.ceil(Math.max(length(subtract(b,a)),length(subtract(c,a)),length(subtract(c,b)))/spacing));
+      for(let i=0;i<=n;i++) for(let j=0;j<=n-i;j++) emit(add(a,add(scale(subtract(b,a),i/n),scale(subtract(c,a),j/n))),color,normal,0.60,0.96,true);
+    }
+    function prismBar(a,b,width,depth,color) {
+      const axis=normalize(subtract(b,a));
+      const v=normalize(cross(axis,Math.abs(axis[2])<.9?[0,0,1]:[0,1,0]));
+      const w=cross(axis,v),count=Math.max(2,Math.ceil(length(subtract(b,a))/.026));
+      for(let i=0;i<=count;i++) for(let j=0;j<=2;j++) for(const sign of [-1,1]) {
+        const t=j/2-.5,center=interpolate(a,b,i/count);
+        emit(add(center,add(scale(v,sign*width/2),scale(w,t*depth))),color,scale(v,sign),.62,.98,true);
+        emit(add(center,add(scale(v,t*width),scale(w,sign*depth/2))),color,scale(w,sign),.62,.98,true);
       }
     }
-    for(let i=0;i<23;i++) {
-      const t=0.25+i*0.032;
-      const near=add(clawPivot,add(scale(clawDirection,t),scale(clawCross,-0.077)));
-      dottedLine(add(near,[0,0,0.203]),add(near,add(scale(clawCross,0.025),[0,0,0.203])),palette.cream,0.011,0.52);
-      const far=add(backOrigin,add(scale(clawDirection,t),scale(clawCross,0.006)));
-      dottedLine(add(far,[0,0,-0.129]),add(far,add(scale(clawCross,-0.026),[0,0,-0.129])),palette.green,0.011,0.49);
+    function xLink(a,b,halfWidth,separation,color) {
+      const axis=subtract(b,a),L=length(axis),u=normalize(axis),v=[-u[1],u[0],0];
+      const outer=[[-.065,-.062],[.035,-halfWidth],[L-.030,-halfWidth],[L+.055,-.065],[L+.055,.065],[L-.030,halfWidth],[.035,halfWidth],[-.065,.062]];
+      const start=.145,end=L-.145,mid=(start+end)/2,h=halfWidth-.035;
+      // Four separate voids leave an actual X of material, not a zig-zag
+      // strip. Front and back cheeks are tied into a deep open box frame.
+      const holes=[[[start+.026,-h],[end-.026,-h],[mid,-.040]],[[start+.026,h],[mid,.040],[end-.026,h]],[[start,-h+.026],[start,h-.026],[mid-.069,0]],[[end,-h+.026],[mid+.069,0],[end,h-.026]]];
+      for(const z of [-separation/2,separation/2]) planarPlate(a,axis,outer,holes,z,.038,color,.025);
+      for(const t of [.075,.925]) {
+        const p=interpolate(a,b,t);
+        box(p,[.085,halfWidth*1.65,separation-.028],Math.atan2(u[1],u[0]),color,.043);
+      }
+      // An X across the depth face is particularly clear when dragged.
+      for(const s of [-1,1]) {
+        const p=add(interpolate(a,b,.19),add(scale(v,-halfWidth+.015),[0,0,s*(separation/2-.024)]));
+        const q=add(interpolate(a,b,.81),add(scale(v,-halfWidth+.015),[0,0,-s*(separation/2-.024)]));
+        prismBar(p,q,.024,.023,color);
+      }
+    }
+    function transverseServo(p,along,width,depth,cheekColor) {
+      const u=normalize(along),v=[-u[1],u[0],0],angle=Math.atan2(u[1],u[0]);
+      const housing=add(p,scale(u,-.075));
+      box(housing,[.234,width,depth-.04],angle,palette.dark,.036);
+      // Compact semicircular yoke cheeks expose the rectangular transverse
+      // servo between them. Four screws sit on a small flat horn.
+      const profile=[[-.15,-width*.52],[-.15,width*.52],[.01,width*.59],[.096,.052],[.104,-.031],[.056,-width*.56]];
+      for(const side of [-1,1]) {
+        planarPlate(p,u,profile,[],side*(depth/2+.007),.026,cheekColor,.027);
+        const center=add(p,[0,0,side*(depth/2+.025)]);
+        axialCylinder(center,.060,.012,palette.dark,21,2);
+        for(const delta of [[-.034,-.020],[.035,-.020],[0,.036]]) screw(add(center,[delta[0],delta[1],side*.009]),.010,side);
+        screw(add(center,[0,0,side*.012]),.013,side);
+      }
     }
 
-    // Detached PADDLE: a broad rounded blade, short neck, and rectangular
-    // servo/mount above it. The blade is narrower at its shoulder and wider
-    // toward its rounded end, matching the supplied product illustration.
+    const shoulder=[.055,-.745,0],elbow=[-.72,.055,0],wrist=[.145,.748,0];
+    box([-.21,-1.20,0],[1.12,.055,.56],0,palette.dark,.037,true);
+    // Pale faceted yaw cover around the low horizontal servo, independently
+    // visible in the new top and side photographs.
+    const footprint=[[-.44,-.20],[-.33,-.265],[.22,-.26],[.36,-.13],[.34,.13],[.18,.255],[-.29,.24],[-.45,.105]];
+    const bottom=footprint.map(([x,z])=>[x,-1.169,z]);
+    const top=footprint.map(([x,z])=>[x*.88-.015,-.974,z*.81]);
+    for(let i=0;i<footprint.length;i++) {
+      const j=(i+1)%footprint.length;
+      triangle(bottom[i],bottom[j],top[j],palette.cream,.035);
+      triangle(bottom[i],top[j],top[i],palette.cream,.035);
+      triangle([-.08,-.974,0],top[i],top[j],palette.cream,.034);
+    }
+    box([.020,-.951,0],[.272,.075,.179],0,palette.dark,.024);
+    // Horizontal yaw horn rotates about world Y, separate from the later
+    // transverse shoulder hinge, whose shaft runs across world Z.
+    orientedTube([.055,-.909,0],[.055,-.887,0],.094,palette.dark,3,20);
+    // The shoulder yoke rises from one end of the horizontal yaw servo.
+    box([.058,-.887,0],[.225,.198,.277],0,palette.dark,.030);
+    // Small exposed controller PCB beside the pale cover, with real raised
+    // connectors and ICs rather than a closed second pedestal box.
+    box([-.565,-1.080,.050],[.257,.029,.268],0,palette.teal,.025);
+    box([-.562,-1.046,.053],[.089,.035,.095],0,palette.dark,.017);
+    box([-.629,-1.042,-.030],[.060,.049,.077],0,palette.cream,.017);
+    box([-.493,-1.032,-.040],[.050,.066,.072],0,palette.green,.017);
+    box([-.576,-1.034,.148],[.085,.053,.057],0,palette.dark,.017);
+    for(let i=0;i<6;i++) for(const sign of [-1,1]) dottedLine([-.611+i*.018,-1.024,.053+sign*.048],[-.611+i*.018,-1.024,.053+sign*.071],palette.copper,.009,.43);
+    for(const x of [-.666,-.466]) for(const z of [-.057,.158]) for(let k=0;k<9;k++) {
+      const a=tau*k/9;emit([x+.013*Math.cos(a),-1.059,z+.013*Math.sin(a)],palette.copper,[0,1,0],.6,1);
+    }
+    // Photo-correct material distinction and substantially deeper linkage.
+    xLink(shoulder,elbow,.134,.350,palette.dark);
+    xLink(elbow,wrist,.121,.301,palette.copper);
+    transverseServo(shoulder,subtract(elbow,shoulder),.176,.366,palette.dark);
+    transverseServo(elbow,subtract(wrist,elbow),.162,.342,palette.copper);
+    transverseServo(wrist,[.6,-.8,0],.151,.282,palette.copper);
+
+    const wristAxis=normalize([.60,-.80,0]),wristCross=[.80,.60,0],wristAngle=Math.atan2(wristAxis[1],wristAxis[0]);
+    const firstWrist=[.303,.600,0],secondWrist=[.474,.398,.015];
+    box(firstWrist,[.261,.143,.202],wristAngle,palette.dark,.029);
+    box(secondWrist,[.245,.139,.192],wristAngle,palette.dark,.029);
+    for(const c of [firstWrist,secondWrist]) for(const side of [-1,1]) for(const u of [-.091,.091]) for(const v of [-.051,.051]) screw(add(c,add(scale(wristAxis,u),add(scale(wristCross,v),[0,0,side*.111]))),.009,side);
+    const flangeA=add(secondWrist,scale(wristAxis,.14)),flangeB=add(secondWrist,scale(wristAxis,.222));
+    orientedTube(flangeA,flangeB,.064,palette.dark,5,25);
+    orientedTube(add(flangeB,scale(wristAxis,.002)),add(flangeB,scale(wristAxis,.030)),.091,palette.teal,3,26);
+    orientedTube(add(flangeB,scale(wristAxis,.030)),add(flangeB,scale(wristAxis,.069)),.034,palette.copper,3,17);
+    const route=[[-.56,-1.06,.20],[-.77,-1.19,.22],[-.56,-1.24,.23],[.10,-1.205,.22],[.20,-1.09,.21],[.11,-.93,.225],[-.015,-.585,.225],[-.62,.024,.219],[-.82,.11,.207],[-.83,.235,.194],[-.71,.307,.189],[.035,.887,.181],[.173,.932,.168],[.348,.801,.160],[.439,.584,.151]];
+    cable(route,palette.copper,0,.63);
+    cable(route.map(p=>[p[0]+.012,p[1]-.012,p[2]]),palette.cream,.006,.48);
+    cable([[-.595,-1.02,.025],[-.50,-.93,.08],[-.59,-.17,.09],[-.52,.32,.10],[.12,.83,.07],[.38,.64,.06]],palette.dark,.005,.84);
+    for(const p of [[-.25,-.34,.227],[-.58,-.02,.221],[-.36,.58,.192]]) box(p,[.047,.056,.045],-.70,palette.cream,.018);
+
+    // CLAW: a fixed pale finger and a separate black actuated finger.
+    // Their inward surfaces lie at local-v ±gap and share the same Z span;
+    // rotation about the heel's local-Z pin changes the opening. These are
+    // two opposed bodies, not two parallel cheek plates of a single fork.
+    part='claw';
+    const clawPivot=[-1.25,1.105,.02],clawDirection=normalize([-.62,-.785,0]),clawCross=[.785,-.62,0];
+    const clawAngle=Math.atan2(clawDirection[1],clawDirection[0]);
+    const gap=.068;
+    const movingShape=[[-.090,gap],[.04,gap],[1.07,gap],[1.105,gap+.051],[.790,gap+.290],[.205,gap+.320],[-.090,gap+.154]];
+    const movingVoid=[[.235,gap+.085],[.835,gap+.082],[.704,gap+.219],[.317,gap+.240]];
+    const fixedShape=[[-.120,-gap],[-.120,-gap-.126],[.153,-gap-.206],[.650,-gap-.194],[1.095,-gap-.056],[1.095,-gap],[.09,-gap]];
+    const fixedVoid=[[.225,-gap-.062],[.906,-gap-.065],[.589,-gap-.137],[.267,-gap-.143]];
+    planarPlate(clawPivot,clawDirection,movingShape,[movingVoid],0,.205,palette.dark,.021);
+    planarPlate(clawPivot,clawDirection,fixedShape,[fixedVoid],0,.184,palette.cream,.021);
+    // Opposed contact pads run down the two INNER edges, overlapping in Z
+    // but separated in local-v. They never span or fill the grasping gap.
+    for(const sign of [-1,1]) {
+      const color=sign===1?palette.green:palette.cream;
+      const a=add(clawPivot,add(scale(clawDirection,.28),scale(clawCross,sign*gap)));
+      const b=add(clawPivot,add(scale(clawDirection,1.075),scale(clawCross,sign*gap)));
+      prismBar(a,b,.020,.178,color);
+      for(let i=0;i<22;i++) {
+        const center=add(interpolate(a,b,i/21),scale(clawCross,sign*-.012));
+        dottedLine(add(center,[0,0,-.080]),add(center,[0,0,.080]),color,.026,.52);
+      }
+    }
+    // One heel motor drives the black moving body; the pale finger remains
+    // attached to the rear support. Small heel bridges stay behind u=.12.
+    box(add(clawPivot,add(scale(clawDirection,.022),scale(clawCross,.196))),[.240,.184,.257],clawAngle,palette.dark,.026);
+    box(add(clawPivot,scale(clawDirection,-.117)),[.077,.445,.238],clawAngle,palette.dark,.027);
+    const hinge=add(clawPivot,scale(clawCross,.151));
+    axialCylinder(hinge,.080,.303,palette.dark,27,4);
+    for(const side of [-1,1]) {
+      for(const delta of [[-.033,-.033],[.033,-.033],[.033,.033],[-.033,.033]]) screw(add(hinge,[delta[0],delta[1],side*.161]),.013,side);
+      screw(add(hinge,[0,0,side*.163]),.014,side);
+    }
+    // Preserve the accepted camera mount/lens arrangement, adding the PCB
+    // edges, corner fasteners, chip details and short lead shown in photos.
+    const clawMount=[-1.625,1.335,-.038];
+    box(clawMount,[.435,.042,.326],-.035,palette.dark,.026);
+    box([-1.625,1.304,-.038],[.408,.016,.303],-.035,palette.copper,.023);
+    box([-1.41,1.225,-.015],[.316,.077,.18],-.67,palette.dark,.027);
+    orientedTube([-1.635,1.287,-.038],[-1.635,1.155,-.038],.102,palette.dark,9,30);
+    orientedTube([-1.635,1.154,-.038],[-1.635,1.108,-.038],.074,palette.teal,4,27);
+    for(const x of [-1.797,-1.452]) for(const z of [-.158,.083]) {
+      orientedTube([x,1.29,z],[x,1.333,z],.012,palette.cream,2,8);
+    }
+    for(let i=0;i<5;i++) {
+      box([-1.785+i*.027,1.286,.066],[.017,.014,.034],0,palette.cream,.010);
+      box([-1.492,1.286,-.14+i*.039],[.029,.014,.018],0,palette.dark,.010);
+    }
+    cable([[-1.45,1.352,-.112],[-1.36,1.316,-.15],[-1.28,1.19,-.17],[-1.16,1.20,-.166]],palette.dark,0,.76);
+
+    // PING-PONG PADDLE: broad almost-round blade, distinct shoulders/waist,
+    // then a long narrow handle visibly entering a compact end mount.
     part='paddle';
-    const paddleCenter=[1.405,0.467,0.008],paddleAxis=normalize([0.295,-0.955,0]),paddleCross=[0.955,0.295,0];
-    const paddleAngle=Math.atan2(paddleAxis[1],paddleAxis[0]);
+    const paddleCenter=[1.445,.302,.008],paddleAxis=normalize([.295,-.955,0]),paddleCross=[.955,.295,0],paddleAngle=Math.atan2(paddleAxis[1],paddleAxis[0]);
     const blade=[];
-    for(let i=0;i<112;i++) {
-      const a=tau*i/112,u=0.637*Math.cos(a),t=(u+0.637)/1.274;
-      const width=0.450*(0.74+0.26*Math.pow(t,0.7));
+    for(let i=0;i<108;i++) {
+      const a=tau*i/108,u=.496*Math.cos(a),t=(u+.496)/.992;
+      const width=.440*(.84+.16*t);
       blade.push([u,width*Math.sin(a)]);
     }
-    planarPlate(paddleCenter,paddleAxis,blade,[],0,0.049,palette.green,0.0157);
-    // Narrow central spine on rear of the neck only; blade face stays clear.
-    const neckCenter=add(paddleCenter,scale(paddleAxis,-0.726));
-    box(neckCenter,[0.235,0.153,0.16],paddleAngle,palette.dark,0.024);
-    const paddleMotor=add(paddleCenter,scale(paddleAxis,-0.94));
-    box(paddleMotor,[0.307,0.244,0.243],paddleAngle,palette.teal,0.027);
-    // A small rectangular mounting cap above the servo is tilted with it.
-    box(add(paddleMotor,scale(paddleAxis,-0.172)),[0.035,0.260,0.259],paddleAngle,palette.dark,0.025);
-    for(const side of [-1,1]) {
-      const z=side*0.137;
-      for(const u of [-0.108,0.108]) for(const v of [-0.081,0.081]) screw(add(paddleMotor,add(scale(paddleAxis,u),add(scale(paddleCross,v),[0,0,z]))),0.015,side);
-      // Two visible neck bolts anchor the paddle to its replaceable mount.
-      for(const u of [-0.065,0.065]) screw(add(neckCenter,add(scale(paddleAxis,u),[0,0,side*0.093])),0.012,side);
-    }
-
-    // Match the reference inset scales: the detached claw is enlarged,
-    // while the paddle's mount sits slightly lower than the top image edge.
-    for (const p of points) {
-      if (p.part === 'claw') {
-        p.x = -1.58 + (p.x + 1.58) * 1.12;
-        p.y = 0.795 + (p.y - 0.795) * 1.12;
-        p.z *= 1.12;
-      } else if (p.part === 'paddle') p.y -= 0.12;
+    planarPlate(paddleCenter,paddleAxis,blade,[],0,.048,palette.green,.0175);
+    // Smooth flared shoulders reduce from the blade into the handle.
+    planarPlate(paddleCenter,paddleAxis,[[-.475,-.152],[-.382,-.225],[-.330,-.194],[-.529,-.075],[-.579,-.075],[-.579,.075],[-.529,.075],[-.330,.194],[-.382,.225],[-.475,.152]],[],0,.060,palette.copper,.024);
+    const handleCenter=add(paddleCenter,scale(paddleAxis,-.744));
+    box(handleCenter,[.472,.114,.087],paddleAngle,palette.copper,.022);
+    for(const side of [-1,1]) dottedLine(add(handleCenter,add(scale(paddleAxis,-.191),add(scale(paddleCross,side*.035),[0,0,.048]))),add(handleCenter,add(scale(paddleAxis,.188),add(scale(paddleCross,side*.035),[0,0,.048]))),palette.cream,.023,.40);
+    const paddleMotor=add(paddleCenter,scale(paddleAxis,-1.102));
+    box(paddleMotor,[.257,.215,.220],paddleAngle,palette.dark,.027);
+    box(add(paddleMotor,scale(paddleAxis,.147)),[.071,.166,.146],paddleAngle,palette.copper,.023);
+    box(add(paddleMotor,scale(paddleAxis,-.151)),[.032,.233,.236],paddleAngle,palette.dark,.026);
+    for(const side of [-1,1]) for(const u of [-.083,.083]) for(const v of [-.067,.067]) screw(add(paddleMotor,add(scale(paddleAxis,u),add(scale(paddleCross,v),[0,0,side*.124]))),.012,side);
+    for(const p of points) {
+      if(p.part==='claw') {
+        p.x=-1.58+(p.x+1.58)*1.12;p.y=.795+(p.y-.795)*1.12;p.z*=1.12;
+      } else if(p.part==='paddle') {p.y-=.09;p.x-=.016;}
     }
     return points;
   }

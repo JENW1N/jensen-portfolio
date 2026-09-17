@@ -7,7 +7,7 @@
   let group = query.get('group')==='green' ? 'green' : 'erdos';
   const external = (url,label,cls='text-link') => `<a class="${cls}" href="${url}" target="_blank" rel="noopener noreferrer">${label}<span aria-hidden="true">↗</span></a>`;
   const projects = [
-    {id:'aurora',name:'Aurora',kind:'Robotics',shape:'arm',section:'projects',url:'https://aurora-arms.com/',tag:'From an idea to a moving mechanism.',copy:'An articulated robotic arm exploring everyday tasks, with interchangeable claw and paddle attachments.',action:'Explore Aurora'},
+    {id:'aurora',name:'Aurora',kind:'Robotics',shape:'arm',section:'projects',url:'https://aurora-arms.com/',tag:'From an idea to a moving mechanism.',copy:'An articulated robotic arm exploring everyday tasks, with interchangeable claw and ping-pong paddle attachments.',action:'Explore Aurora'},
     {id:'ohmlet',name:'Ohmlet',kind:'Circuit simulation',shape:'resistor',section:'projects',url:'https://ohmlet.io/',tag:'A workbench for electrical curiosity.',copy:'Build circuits on a 3D breadboard. Place components, connect wires, and explore how a circuit behaves.',action:'Open the workbench'},
     {id:'minecraftish',name:'Minecraftish',kind:'Everwild · voxel world',shape:'voxel',section:'games',url:'https://minecraftish.com/',tag:'A small block. An open-ended world.',copy:'A browser-based voxel world for building, wandering, and finding out what is over the next hill.',action:'Enter the world'},
     {id:'rocket-wake',name:'Rocket Wake',kind:'Water · motion · play',shape:'boat',section:'games',url:'https://rocketwake.io/',tag:'Take the game out onto the water.',copy:'Jet skis, an open-water arena, and a soccer ball. A browser game built around motion and play.',action:'Play Rocket Wake'}
