@@ -1,5 +1,6 @@
 /* Deterministic, renderer-independent point clouds. Coordinates are Y-up.
  * Each call returns fresh {x, y, z, color, size} points; size is a multiplier.
+ * Detailed surfaces add unit normals (nx, ny, nz), opacity, and shell coverage.
  * Approximate extents are ±1.5. No dependencies, randomness, or DOM access.
  */
 (function (root) {
@@ -135,16 +136,22 @@
         poly: [directed(a, b), directed(b, a), directed(b, c), directed(c, b), directed(c, a), directed(a, c)], pentagon: false
       });
     }
+    const sampled = new Set();
     for (const { poly, pentagon } of faces) {
       const mid = unit(poly.reduce((s, p) => add(s, p), [0, 0, 0]));
-      const fill = pentagon ? C.teal : C.light;
-      point(out, add(center, mul(mid, radius)), fill, pentagon ? 1.2 : 1);
+      // Uniform triangular samples keep the 12 dark pentagons legible.
+      // Normals hide the far hemisphere instead of superimposing its seams.
       for (let k = 0; k < poly.length; k++) {
-        const a = poly[k], b = poly[(k + 1) % poly.length];
-        for (const t of [0, 0.5]) {
-          const rim = unit(lerp(a, b, t));
-          point(out, add(center, mul(rim, radius)), C.dark, 0.85);
-          point(out, add(center, mul(unit(lerp(mid, rim, 0.55)), radius)), fill, pentagon ? 1.15 : 1);
+        const a = poly[k], b = poly[(k + 1) % poly.length], steps = 5;
+        for (let i = 0; i <= steps; i++) for (let j = 0; j <= i; j++) {
+          const t = i / steps, edge = lerp(a, b, i ? j / i : 0);
+          const n = unit(lerp(mid, edge, t));
+          const key=n.map(v=>Math.round(v*1e5)).join();
+          if(sampled.has(key)) continue; sampled.add(key);
+          const q = add(center, mul(n, radius));
+          out.push({ x:q[0], y:q[1], z:q[2], nx:n[0], ny:n[1], nz:n[2],
+            color:pentagon ? '#3f776c' : C.light, size:pentagon ? .76 : .85,
+            opacity:pentagon ? .88 : 1, shell:true });
         }
       }
     }
@@ -152,70 +159,306 @@
 
   function boat() {
     const out = [];
-    // Longitudinal x axis: pointed bow at +x, broad stern at -x.
-    // An asymmetric cross-section puts a clean flat deck above a deep keel.
-    for (let i = 0; i < 33; i++) {
-      const t = i / 32, x = -1.16 + 2.35 * t;
-      const width = (0.28 + 0.16 * Math.sin(Math.PI * t)) * Math.pow(1 - t, 0.35) + 0.012;
-      const rise = 0.13 * Math.pow(t, 3);
-      for (let j = 0; j < 25; j++) {
-        const a = Math.PI * j / 24;
-        point(out, [x, -0.26 + rise - 0.27 * Math.sin(a) * (0.55 + 0.45 * Math.sin(Math.PI * t)), width * Math.cos(a)], j < 4 || j > 20 ? C.light : C.teal);
-      }
-      for (let j = 0; j < 11; j++) {
-        const s = j / 10 * 2 - 1;
-        const color = Math.abs(s) > 0.7 ? C.light : C.green;
-        point(out, [x, -0.25 + rise + 0.035 * (1 - s * s), width * s], color);
+    const surface = (p, n, color, size=.8, opacity=1) => {
+      out.push({x:p[0],y:p[1],z:p[2],nx:n[0],ny:n[1],nz:n[2],color,size,opacity,shell:true});
+    };
+    // A planing hull: broad transom, rising chine, narrow pointed bow.
+    const stations = [[0,.31],[.12,.43],[.38,.48],[.61,.46],[.79,.34],[.94,.14],[1,.012]];
+    const width = t => {
+      let k=1; while(k<stations.length-1 && stations[k][0]<t) k++;
+      const [a,wa]=stations[k-1],[b,wb]=stations[k];
+      const u=(t-a)/(b-a);return wa+(wb-wa)*u;
+    };
+    const hull = (t,a) => {
+      const w=width(t),x=-1.38+2.8*t,rise=.17*Math.pow(t,3);
+      return [x,-.30+rise-.31*Math.sin(a)*Math.pow(Math.sin(Math.PI*(.12+.88*t)),.6),w*Math.cos(a)];
+    };
+    for(let i=0;i<=82;i++) for(let j=0;j<=26;j++) {
+      const t=i/82,a=Math.PI*j/26,p=hull(t,a);
+      const along=sub(hull(Math.min(1,t+.001),a),hull(Math.max(0,t-.001),a));
+      const around=sub(hull(t,Math.min(Math.PI,a+.001)),hull(t,Math.max(0,a-.001)));
+      const n=unit(cross(around,along));
+      surface(p,n,j<3||j>23?C.light:C.teal,j<3||j>23?.95:.73);
+    }
+    // Closed transom, rear boarding step, and twin footwells.
+    for(let i=0;i<=18;i++) for(let j=0;j<=7;j++) {
+      const z=-.31+.62*i/18,y=-.31-.16*j/7;
+      surface([-1.385,y,z],[-1,0,0],C.green,.77);
+    }
+    const deck = (t,s) => {
+      const x=-1.38+2.8*t, w=width(t), rise=.17*Math.pow(t,3);
+      const hood=.40*Math.exp(-Math.pow((t-.72)/.195,2));
+      return [x,-.295+rise+hood*Math.pow(Math.max(0,1-s*s),1.6),w*s];
+    };
+    for(let i=0;i<=80;i++) for(let j=0;j<=28;j++) {
+      const t=i/80,s=-1+2*j/28,p=deck(t,s);
+      const along=sub(deck(Math.min(1,t+.001),s),deck(Math.max(0,t-.001),s));
+      const across=sub(deck(t,Math.min(1,s+.001)),deck(t,Math.max(-1,s-.001)));
+      const n=unit(cross(across,along));
+      const footwell=t<.58&&Math.abs(s)>.42&&Math.abs(s)<.81;
+      const stripe=t>.59&&Math.abs(s)>.35&&Math.abs(s)<.52;
+      surface(p,n,Math.abs(s)>.87?C.light:footwell?'#4c8070':stripe?C.copper:C.green,.8);
+    }
+    // Raised two-level saddle, with a stitched center ridge.
+    const saddle = (t,a) => {
+      const w=.16*Math.pow(Math.sin(Math.PI*(.05+.9*t)),.28);
+      const y=-.165+.15*Math.pow(Math.sin(Math.PI*t),.32)+.055*(1-t);
+      return [-1.03+1.22*t,y+.10*Math.sin(a),w*Math.cos(a)];
+    };
+    for(let i=0;i<=40;i++) for(let j=0;j<=16;j++) {
+      const t=i/40,a=Math.PI*j/16;
+      const along=sub(saddle(Math.min(1,t+.001),a),saddle(Math.max(0,t-.001),a));
+      const around=sub(saddle(t,Math.min(Math.PI,a+.001)),saddle(t,Math.max(0,a-.001)));
+      surface(saddle(t,a),unit(cross(along,around)),j===8?C.copper:'#567f70',.86);
+    }
+    // Close the saddle sides down to the deck rather than leaving a floating shell.
+    for(const sign of [-1,1]) for(let i=0;i<=40;i++) for(let j=0;j<9;j++) {
+      const t=i/40,x=-1.03+1.22*t;
+      const w=.16*Math.pow(Math.sin(Math.PI*(.05+.9*t)),.28);
+      const top=-.165+.15*Math.pow(Math.sin(Math.PI*t),.32)+.055*(1-t);
+      surface([x,-.26+(top+.26)*j/8,sign*w],[0,0,sign],'#567f70',.85);
+    }
+    // Clean, paired rub rails and the textured rear deck.
+    for(const sign of [-1,1]) {
+      for(let i=0;i<=90;i++) {
+        const t=i/90,p=hull(t,sign===1?0:Math.PI);
+        point(out,add(p,[0,.018,0]),C.light,1.02);
+        if(t>.12&&t<.57&&i%2===0) {
+          const q=deck(t,sign*.78),r=deck(t,sign*.54);
+          line(out,add(q,[0,.012,0]),add(r,[0,.012,0]),4,C.copper,.61);
+        }
       }
     }
-    // Saddle, raised front console, handlebars, stern platform.
-    ellipsoid(out, [-0.28, -0.115, 0], [0.49, 0.14, 0.145], 9, 20, C.dark);
-    ellipsoid(out, [0.38, -0.045, 0], [0.28, 0.23, 0.23], 8, 20, C.teal);
-    tube(out, [0.18, 0.06, 0], [0.05, 0.28, 0], 0.035, 8, 6, C.copper);
-    tube(out, [0.05, 0.28, -0.30], [0.05, 0.28, 0.30], 0.025, 18, 5, C.light);
-    for (const z of [-0.30, 0.30]) line(out, [0.05, 0.28, z], [-0.08, 0.26, z], 7, C.copper, 1.15);
-    for (let i = 0; i < 10; i++) line(out, [-1.18 + i * 0.022, -0.245, -0.23], [-1.18 + i * 0.022, -0.245, 0.23], 12, C.copper, 0.9);
-    // Thin spreading wakes in the water plane, clear of the silhouette.
-    for (const sign of [-1, 1]) for (let lane = 0; lane < 3; lane++) for (let i = 0; i < 32; i++) {
-      const t = i / 31;
-      point(out, [0.83 - t * 2.24, -0.57 + 0.012 * Math.sin(t * TAU * 2), sign * (0.12 + t * (0.44 + lane * 0.13))], lane === 0 ? C.green : C.dark, 0.75);
+    for(let i=0;i<9;i++) line(out,[-1.35+i*.023,-.273,-.27],[-1.35+i*.023,-.273,.27],15,C.copper,.72);
+    // Stem, control pod, swept handlebars, rubber grips.
+    tube(out,[.25,-.04,0],[.10,.37,0],.037,12,7,C.teal);
+    beam(out,[.10,.37,-.11],[.10,.37,.11],.11,.10,8,4,C.green);
+    for(const sign of [-1,1]) {
+      tube(out,[.10,.385,sign*.07],[-.015,.38,sign*.30],.022,13,6,C.light);
+      tube(out,[-.015,.38,sign*.30],[-.105,.355,sign*.38],.033,8,8,C.copper);
     }
-    soccerBall(out, [0.62, 0.79, -0.025], 0.39);
+    // Jet nozzle and a few deliberately sparse spray points.
+    tube(out,[-1.39,-.44,0],[-1.51,-.44,0],.075,5,14,C.copper,true);
+    for(const sign of [-1,1]) for(let lane=0;lane<3;lane++) for(let i=0;i<66;i++) {
+      const t=i/65,x=1.08-2.92*t,z=sign*(.18+.67*Math.pow(t,.82)+lane*.095);
+      const p=[x,-.66+.026*Math.sin(t*TAU*2+lane),z];
+      point(out,p,lane===0?C.green:C.teal,lane===0?.72:.55);
+      out[out.length-1].opacity=(.24+.7*Math.sin(Math.PI*t))*(1-lane*.21);
+    }
+    for(let i=0;i<30;i++) {
+      const t=i/29;point(out,[-1.5-.35*t,-.47+.12*Math.sin(Math.PI*t),.08*Math.sin(i*2.4)],C.light,.65);
+      out[out.length-1].opacity=1-t;
+    }
+    soccerBall(out,[.82,.90,-.05],.39);
     return out;
   }
 
   function arm() {
-    const out = [];
-    // Stationary pedestal and rotary plinth.
-    tube(out, [-0.43, -1.09, 0], [-0.43, -0.93, 0], 0.47, 5, 30, C.teal, true);
-    tube(out, [-0.43, -0.93, 0], [-0.43, -0.59, 0], 0.23, 9, 22, C.green, true);
-    const shoulder = [-0.43, -0.57, 0], elbow = [-0.78, 0.36, 0], wrist = [0.30, 0.80, 0];
-    // Box-section links and three visibly round joints.
-    beam(out, shoulder, elbow, 0.26, 0.24, 16, 5, C.green);
-    beam(out, elbow, wrist, 0.22, 0.22, 20, 5, C.green);
-    for (const [p, r] of [[shoulder, 0.25], [elbow, 0.22], [wrist, 0.17]]) {
-      tube(out, add(p, [0, 0, -0.19]), add(p, [0, 0, 0.19]), r, 5, 20, C.teal, true);
-      for (const z of [-0.205, 0.205]) {
-        for (let j = 0; j < 20; j++) {
-          const a = TAU * j / 20;
-          point(out, add(p, [Math.cos(a) * r * 0.43, Math.sin(a) * r * 0.43, z]), C.copper, 1.05);
+    const points = [];
+    const palette = { cream: '#e5edab', green: '#91bfa0', teal: '#70a8a8', copper: '#cba976', dark: '#42665a' };
+    const tau = Math.PI * 2;
+    const add = (a, b) => a.map((v, i) => v + b[i]);
+    const subtract = (a, b) => a.map((v, i) => v - b[i]);
+    const scale = (a, n) => a.map(v => v * n);
+    const length = a => Math.hypot(...a);
+    const normalize = a => scale(a, 1 / (length(a) || 1));
+    const interpolate = (a, b, t) => add(scale(a, 1 - t), scale(b, t));
+    const cross = (a, b) => [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]];
+    function emit(p, color, normal, size = 0.69, opacity = 0.94, shell = false) {
+      const dot = { x: p[0], y: p[1], z: p[2], color, size, opacity };
+      if (normal) [dot.nx, dot.ny, dot.nz] = normalize(normal);
+      if (shell) dot.shell = true;
+      points.push(dot);
+    }
+    function dottedLine(a, b, color = palette.cream, spacing = 0.021, size = 0.76, opacity = 1) {
+      const count = Math.max(2, Math.ceil(length(subtract(b, a)) / spacing) + 1);
+      for (let i = 0; i < count; i++) emit(interpolate(a, b, i / (count - 1)), color, null, size, opacity);
+    }
+    function inside(p, polygon) {
+      let result = false;
+      for (let i = 0, j = polygon.length - 1; i < polygon.length; j = i++) {
+        const a = polygon[i], b = polygon[j];
+        if ((a[1] > p[1]) !== (b[1] > p[1]) && p[0] < (b[0] - a[0]) * (p[1] - a[1]) / (b[1] - a[1]) + a[0]) result = !result;
+      }
+      return result;
+    }
+    function planarPlate(origin, axis, polygon, holes, z, thickness, color, spacing = 0.039) {
+      const u = normalize(axis), v = [-u[1], u[0], 0];
+      const transform = (p, depth) => add(origin, add(scale(u, p[0]), add(scale(v, p[1]), [0, 0, depth])));
+      const xs = polygon.map(p => p[0]), ys = polygon.map(p => p[1]);
+      const minU = Math.min(...xs), maxU = Math.max(...xs), minV = Math.min(...ys), maxV = Math.max(...ys);
+      const countU = Math.ceil((maxU - minU) / spacing), countV = Math.ceil((maxV - minV) / spacing);
+      for (const side of [-1, 1]) {
+        const depth = z + side * thickness / 2;
+        for (let i = 0; i <= countU; i++) for (let j = 0; j <= countV; j++) {
+          const p = [minU + (maxU - minU) * i / countU, minV + (maxV - minV) * j / countV];
+          if (inside(p, polygon) && !holes.some(hole => inside(p, hole))) emit(transform(p, depth), color, [0, 0, side], 0.62, 0.91, true);
+        }
+      }
+      // Fine samples through the sheet thickness outline every real cutout.
+      for (const boundary of [polygon, ...holes]) {
+        const isHole = boundary !== polygon;
+        const area = boundary.reduce((sum, p, i) => {
+          const q = boundary[(i + 1) % boundary.length];
+          return sum + p[0] * q[1] - q[0] * p[1];
+        }, 0);
+        for (let i = 0; i < boundary.length; i++) {
+          const a = boundary[i], b = boundary[(i + 1) % boundary.length];
+          const direction = subtract(b, a), count = Math.ceil(length(direction) / 0.031);
+          const winding = (area > 0 ? 1 : -1) * (isHole ? -1 : 1);
+          const n = normalize(add(scale(u, direction[1] * winding), scale(v, -direction[0] * winding)));
+          for (let j = 0; j < count; j++) for (const face of [-1, 1]) {
+            const p = interpolate(a, b, j / count);
+            emit(transform(p, z + face * thickness / 2), isHole ? palette.green : palette.cream, n, isHole ? 0.68 : 0.74, 1, true);
+          }
         }
       }
     }
-    // Exposed slim actuator running beside the upper link.
-    tube(out, [-0.28, -0.45, 0.20], [-0.46, 0.20, 0.20], 0.04, 15, 6, C.copper);
-    const hand = [0.63, 0.51, 0];
-    beam(out, wrist, hand, 0.17, 0.19, 9, 4, C.copper);
-    tube(out, [0.60, 0.52, 0], [0.78, 0.38, 0], 0.14, 5, 16, C.teal, true);
-    // Open two-finger gripper, with hooked inward tips and a visible gap.
-    for (const s of [-1, 1]) {
-      const a = [0.72 + s * 0.09, 0.38 + s * 0.10, 0];
-      const b = [0.95 + s * 0.15, 0.08 + s * 0.15, 0];
-      const c = [0.99 + s * 0.05, -0.005 + s * 0.05, 0];
-      beam(out, a, b, 0.055, 0.10, 9, 3, C.light);
-      beam(out, b, c, 0.055, 0.10, 5, 3, C.copper);
+    function box(center, dimensions, angle = 0, color = palette.green, spacing = 0.04, omitBottom = false) {
+      spacing *= 1.13;
+      const basis = [[Math.cos(angle), Math.sin(angle), 0], [-Math.sin(angle), Math.cos(angle), 0], [0, 0, 1]];
+      const transform = local => local.reduce((p, v, i) => add(p, scale(basis[i], v)), center);
+      for (let face = 0; face < 3; face++) for (const sign of [-1, 1]) {
+        if (omitBottom && face === 1 && sign === -1) continue;
+        const a = (face + 1) % 3, b = (face + 2) % 3;
+        const countA = Math.ceil(dimensions[a] / spacing), countB = Math.ceil(dimensions[b] / spacing);
+        for (let i = 0; i <= countA; i++) for (let j = 0; j <= countB; j++) {
+          const p = [0, 0, 0];
+          p[face] = sign * dimensions[face] / 2;
+          p[a] = dimensions[a] * (i / countA - 0.5);
+          p[b] = dimensions[b] * (j / countB - 0.5);
+          const edge = i === 0 || j === 0 || i === countA || j === countB;
+          emit(transform(p), edge ? palette.cream : color, scale(basis[face], sign), edge ? 0.72 : 0.61, 0.96, true);
+        }
+      }
     }
-    return out;
+    function axialCylinder(center, radius, depth, color, spokes = 25, rows = 4, capped = true) {
+      for (let i = 0; i < rows; i++) for (let j = 0; j < spokes; j++) {
+        const a = tau * j / spokes, n = [Math.cos(a), Math.sin(a), 0];
+        emit(add(center, [radius * n[0], radius * n[1], depth * (i / (rows - 1) - 0.5)]), color, n, 0.62, 0.98, true);
+      }
+      if (capped) for (const side of [-1, 1]) for (let ring = 1; ring <= 3; ring++) {
+        const r = radius * ring / 3, count = Math.max(9, Math.round(spokes * ring / 3));
+        for (let j = 0; j < count; j++) {
+          const a = tau * j / count;
+          emit(add(center, [r * Math.cos(a), r * Math.sin(a), side * depth / 2]), ring === 3 ? palette.cream : color, [0, 0, side], ring === 3 ? 0.77 : 0.64, 1, true);
+        }
+      }
+    }
+    function screw(center, radius = 0.016, normalSign = 1) {
+      for (let j = 0; j < 8; j++) {
+        const a = tau * j / 8;
+        emit(add(center, [radius * Math.cos(a), radius * Math.sin(a), 0]), palette.copper, [0, 0, normalSign], 0.75, 1);
+      }
+      dottedLine(add(center, [-radius * 0.6, 0, 0.002 * normalSign]), add(center, [radius * 0.6, 0, 0.002 * normalSign]), palette.dark, 0.008, 0.58);
+    }
+    function joint(p, radius, depth, angle = 0) {
+      // The servo is a rectangular housing; the shallow circular horn is
+      // the bearing/fastener assembly, rather than the entire joint body.
+      const housing = add(p, [-0.01, -0.075, 0]);
+      box(housing, [radius * 1.9, radius * 2.1, depth * 0.83], angle, palette.dark, 0.049);
+      axialCylinder(p, radius, depth, palette.teal, 26, 3);
+      for (const side of [-1, 1]) {
+        axialCylinder(add(p, [0, 0, side * (depth / 2 + 0.014)]), radius * 0.48, 0.024, palette.green, 17, 2);
+        screw(add(p, [0, 0, side * (depth / 2 + 0.03)]), 0.016, side);
+        for (let i = 0; i < 4; i++) {
+          const a = tau * i / 4 + Math.PI / 4;
+          screw(add(p, [radius * 0.76 * Math.cos(a), radius * 0.76 * Math.sin(a), side * (depth / 2 + 0.012)]), 0.013, side);
+        }
+      }
+    }
+    function truss(a, b, halfWidth, holesCount, separation) {
+      const axis = subtract(b, a), total = length(axis), u = normalize(axis), v = [-u[1], u[0], 0];
+      const outer = [[-0.07, -0.06], [0.015, -halfWidth], [total - 0.015, -halfWidth], [total + 0.07, -0.06], [total + 0.07, 0.06], [total - 0.015, halfWidth], [0.015, halfWidth], [-0.07, 0.06]];
+      const start = 0.17, end = total - 0.17, cell = (end - start) / holesCount, inner = halfWidth - 0.045;
+      const holes = [];
+      for (let i = 0; i < holesCount; i++) {
+        const s = i % 2 ? -1 : 1, x = start + i * cell;
+        holes.push([[x + 0.014, inner * s], [x + cell - 0.014, inner * s], [x + cell / 2, -inner * s]]);
+      }
+      for (const z of [-separation / 2, separation / 2]) planarPlate(a, axis, outer, holes, z, 0.025, z > 0 ? palette.green : palette.teal);
+      // Sparse cross-spacers join the two sheets only at structural nodes;
+      // the large bays remain entirely empty through the assembly.
+      for (const fraction of [0.13, 0.52, 0.87]) {
+        const c = add(interpolate(a, b, fraction), scale(v, (fraction === 0.52 ? -1 : 1) * (halfWidth - 0.035)));
+        box(c, [0.065, 0.043, separation - 0.015], Math.atan2(u[1], u[0]), palette.dark, 0.045);
+        for (const side of [-1, 1]) screw(add(c, [0, 0, side * (separation / 2 + 0.016)]), 0.012, side);
+      }
+    }
+    function cable(controlPoints, color, offset = 0, size = 0.71) {
+      // Catmull-Rom keeps a thin continuous cable clear of plate cutouts.
+      const p = [controlPoints[0], ...controlPoints, controlPoints[controlPoints.length - 1]];
+      for (let segment = 1; segment < p.length - 2; segment++) {
+        const a = p[segment - 1], b = p[segment], c = p[segment + 1], d = p[segment + 2];
+        const count = Math.max(3, Math.ceil(length(subtract(c, b)) / 0.018));
+        for (let j = 0; j < count; j++) {
+          const t = j / count, t2 = t * t, t3 = t2 * t;
+          const xyz = b.map((value, k) => 0.5 * (2 * value + (-a[k] + c[k]) * t + (2 * a[k] - 5 * value + 4 * c[k] - d[k]) * t2 + (-a[k] + 3 * value - 3 * c[k] + d[k]) * t3));
+          xyz[2] += offset;
+          emit(xyz, color, null, size, 1);
+        }
+      }
+    }
+
+    const shoulder = [0.32, -0.76, 0];
+    const elbow = [-0.63, 0.18, 0];
+    const wrist = [0.43, 1.01, 0];
+    // Low, clearly rectangular base with a modest turntable and support.
+    box([0.09, -1.13, 0], [1.03, 0.075, 0.64], 0, palette.dark, 0.048, true);
+    box([0.25, -0.94, 0], [0.35, 0.31, 0.34], 0, palette.green, 0.047);
+    box([-0.11, -0.985, 0.075], [0.34, 0.225, 0.29], 0, palette.dark, 0.045);
+    for (let i = 0; i < 6; i++) dottedLine([-0.25 + 0.042 * i, -1.065, 0.224], [-0.25 + 0.042 * i, -0.905, 0.224], palette.green, 0.026, 0.61, 0.8);
+    for (const x of [-0.32, 0.51]) for (const z of [-0.25, 0.25]) {
+      // Base bolts have upward normals and concentric dots in the XZ plane.
+      for (let k = 0; k < 9; k++) {
+        const a = tau * k / 9;
+        emit([x + 0.022 * Math.cos(a), -1.085, z + 0.022 * Math.sin(a)], palette.copper, [0, 1, 0], 0.75, 1);
+      }
+    }
+    truss(shoulder, elbow, 0.145, 3, 0.30);
+    truss(elbow, wrist, 0.132, 3, 0.27);
+    joint(shoulder, 0.145, 0.385, -0.15);
+    joint(elbow, 0.122, 0.35, -0.68);
+    joint(wrist, 0.109, 0.31, 0.62);
+
+    // Compact wrist pitch motor followed by a visible bolted mount.
+    const handAxis = [0.62, -0.785, 0], handPerp = [0.785, 0.62, 0];
+    const handAngle = Math.atan2(handAxis[1], handAxis[0]);
+    const handCenter = [0.635, 0.755, 0];
+    box(handCenter, [0.32, 0.18, 0.23], handAngle, palette.dark, 0.037);
+    for (const side of [-1, 1]) {
+      const motorFace = add(handCenter, [0, 0, side * 0.127]);
+      for (const u of [-0.115, 0.115]) for (const v of [-0.057, 0.057]) screw(add(motorFace, add(scale(handAxis, u), scale(handPerp, v))), 0.012, side);
+    }
+    const mount = add(handCenter, scale(handAxis, 0.21));
+    box(mount, [0.062, 0.40, 0.26], handAngle, palette.teal, 0.035);
+    // Long jaws taper to inward hooks. Each jaw is itself a triangular
+    // open plate, echoing the reference gripper without a detached insert.
+    const jawLength = 0.46;
+    for (const side of [-1, 1]) {
+      const jawOrigin = add(mount, scale(handPerp, side * 0.145));
+      const outer = [[0, -0.047], [0.11, -0.055], [jawLength, side > 0 ? -0.155 : -0.037], [jawLength + 0.025, side > 0 ? -0.09 : 0.09], [0.12, 0.064], [0, 0.05]];
+      const hole = side > 0 ? [[0.12, -0.018], [0.33, -0.07], [0.16, 0.02]] : [[0.12, -0.015], [0.33, 0.034], [0.15, 0.032]];
+      for (const z of [-0.095, 0.095]) planarPlate(jawOrigin, handAxis, outer, [hole], z, 0.019, palette.green, 0.026);
+      // A small transverse tip bridges the paired front/back jaw sheets.
+      const tip = add(jawOrigin, add(scale(handAxis, jawLength), scale(handPerp, side > 0 ? -0.12 : 0.048)));
+      box(tip, [0.045, 0.063, 0.21], handAngle, palette.copper, 0.033);
+      for (const z of [-0.116, 0.116]) screw(add(jawOrigin, add(scale(handAxis, 0.045), [0, 0, z])), 0.017, z > 0 ? 1 : -1);
+    }
+
+    const route = [[-0.30, -1.09, 0.23], [-0.44, -1.00, 0.25], [-0.38, -0.91, 0.25], [0.34, -1.06, 0.25], [0.42, -0.90, 0.26], [0.29, -0.62, 0.235], [-0.36, 0.05, 0.218], [-0.67, 0.24, 0.216], [-0.59, 0.39, 0.211], [0.28, 1.08, 0.19], [0.48, 1.135, 0.19], [0.65, 0.95, 0.19], [0.71, 0.76, 0.15]];
+    cable(route, palette.copper, 0, 0.77);
+    cable(route.map(p => [p[0] + 0.016, p[1] - 0.018, p[2]]), palette.cream, 0.012, 0.53);
+    // Small cable clips at intermediate points on the outside rail.
+    for (const p of [[0.06, -0.39, 0.24], [-0.29, -0.035, 0.235], [-0.19, 0.70, 0.21], [0.19, 1.01, 0.20]]) dottedLine(add(p, [-0.023, -0.025, 0.006]), add(p, [0.023, 0.025, 0.006]), palette.dark, 0.013, 0.91);
+
+    // Stretch only the vertical layout to fill the project-card camera.
+    // Transform normals by the inverse transpose to preserve lighting.
+    for (const p of points) {
+      p.y *= 1.10;
+      if (p.nx !== undefined) [p.nx, p.ny, p.nz] = normalize([p.nx, p.ny / 1.10, p.nz]);
+    }
+    return points;
   }
 
   root.ProjectModels = { resistor, voxel, boat, arm };

@@ -10,7 +10,7 @@ Navigation preserves `?tab=about`, `?tab=math`, `?tab=projects`, and `?tab=games
 
 ## Interaction
 
-Project sculptures slowly rotate. Drag horizontally to turn, or focus a sculpture and use arrow keys. A press or Enter sends an elastic ripple through the points. Mathematical diagrams use light pulses, preserving their coordinates. The name retains its spring-based drag behavior. Motion pauses offscreen, in background tabs, or through the page's Pause motion control. Reduced-motion preferences default to paused; visitors can explicitly resume.
+Project sculptures slowly rotate. Aurora and Rocket Wake gently turn around a composed three-quarter view; dragging still allows a full inspection. Their surface normals and depth coverage keep nearer parts clear of geometry behind them. Drag horizontally to turn, or focus a sculpture and use arrow keys. A press or Enter sends an elastic ripple through the points. Mathematical diagrams use light pulses, preserving their coordinates. The name retains its spring-based drag behavior. Motion pauses offscreen, in background tabs, or through the page's Pause motion control. Reduced-motion preferences default to paused; visitors can explicitly resume.
 
 The layouts adapt to mobile widths. Vertical touch scrolling remains available on sculptures; horizontal dragging rotates them. Native tabs, disclosure controls, selects, ranges, keyboard focus, text explanations, and live calculation readouts accompany the canvases.
 
