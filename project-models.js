@@ -227,7 +227,7 @@
       }
       return result;
     }
-    function planarPlate(origin, axis, polygon, holes, z, thickness, color, spacing = 0.027) {
+    function planarPlate(origin, axis, polygon, holes, z, thickness, color, spacing = 0.027, fillEdges = false) {
       const u = normalize(axis), v = [-u[1], u[0], 0];
       const transform = (p, depth) => add(origin, add(scale(u, p[0]), add(scale(v, p[1]), [0, 0, depth])));
       const xs = polygon.map(p => p[0]), ys = polygon.map(p => p[1]);
@@ -252,9 +252,11 @@
           const direction = subtract(b, a), count = Math.ceil(length(direction) / 0.023);
           const winding = (area > 0 ? 1 : -1) * (isHole ? -1 : 1);
           const n = normalize(add(scale(u, direction[1] * winding), scale(v, -direction[0] * winding)));
-          for (let j = 0; j < count; j++) for (const face of [-1, 1]) {
+          const depths = fillEdges ? Array.from({length: Math.ceil(thickness / spacing) + 1}, (_, k) => -1 + 2 * k / Math.ceil(thickness / spacing)) : [-1, 1];
+          for (let j = 0; j < count; j++) for (const face of depths) {
             const p = interpolate(a, b, j / count);
-            emit(transform(p, z + face * thickness / 2), isHole ? palette.green : palette.cream, n, isHole ? 0.68 : 0.74, 1, true);
+            const edgeColor = isHole ? palette.green : (fillEdges && Math.abs(face) < .999 ? color : palette.cream);
+            emit(transform(p, z + face * thickness / 2), edgeColor, n, isHole ? 0.68 : 0.74, 1, true);
           }
         }
       }
@@ -458,9 +460,8 @@
     cable([[-.595,-1.02,.025],[-.50,-.93,.08],[-.59,-.17,.09],[-.52,.32,.10],[.12,.83,.07],[.38,.64,.06]],palette.dark,.005,.84);
     for(const p of [[-.25,-.34,.227],[-.58,-.02,.221],[-.36,.58,.192]]) box(p,[.047,.056,.045],-.70,palette.cream,.018);
 
-    // CLAW V5. Intrinsic L is heel-to-tip, H is sidewall height / horn axis,
-    // and C is the depth of the closing gap. The two side profiles have the
-    // SAME height orientation; they are opposed across C, not across H.
+    // CLAW V6. L runs heel-to-tip, H is the upward servo shaft, C spans
+    // the mouth. The top view is two broad, tapered fingers, not thin rails.
     part='claw';
     const clawStart=points.length;
     const clawOrigin=[-1.25,1.105,.020];
@@ -478,49 +479,59 @@
         if(p.nx!==undefined) [p.nx,p.ny,p.nz]=normalize(mapNormal([p.nx,p.ny,p.nz]));
       }
     }
-    // Thick triangular finger sidewalls taper to small toe pads. A large
-    // rounded-triangle opening is actual empty space through each finger.
-    const darkProfile=[[-.095,.106],[.044,.106],[1.075,-.021],[1.105,-.052],[1.082,-.093],[.147,-.299],[-.105,-.260]];
-    const darkCutout=[[.219,.017],[.849,-.066],[.760,-.119],[.273,-.215],[.224,-.171]];
-    const paleProfile=[[-.119,.091],[.041,.091],[1.088,-.025],[1.114,-.049],[1.104,-.078],[.163,-.202],[-.120,-.169]];
-    const paleCutout=[[.219,.013],[.865,-.062],[.782,-.092],[.276,-.140],[.223,-.107]];
-    const fixedCenterC=-.061, fixedThickness=.039;
-    const movingCenterC=.077, movingThickness=.050;
-    const hinge=[-.025,.110,.015],movingAngle=-.061;
+    // Short, deep triangular bodies with real side openings. The filled edge
+    // faces are the broad top spines visible in the supplied top photograph.
+    const darkProfile=[[-.040,.106],[.165,.106],[.765,-.021],[.795,-.052],[.778,-.093],[.144,-.299],[-.040,-.260]];
+    const darkCutout=[[.205,.002],[.619,-.071],[.570,-.119],[.238,-.210],[.201,-.167]];
+    const paleProfile=[[-.119,.091],[.055,.091],[.786,-.025],[.806,-.049],[.797,-.078],[.150,-.202],[-.120,-.169]];
+    const paleCutout=[[.204,-.001],[.626,-.065],[.576,-.096],[.237,-.139],[.204,-.109]];
+    const hinge=[.070,.110,.205],movingAngle=-.230;
     const ca=Math.cos(movingAngle),sa=Math.sin(movingAngle);
     function movingPosition(p) {
       const l=p[0]-hinge[0],c=p[2]-hinge[2];
       return [hinge[0]+l*ca-c*sa,p[1],hinge[2]+l*sa+c*ca];
     }
     function movingNormal(n) {return [n[0]*ca-n[2]*sa,n[1],n[0]*sa+n[2]*ca];}
-    tagged('jaw_pale',()=>planarPlate([0,0,0],[1,0,0],paleProfile,[paleCutout],fixedCenterC,fixedThickness,palette.cream,.023));
-    const darkStart=tagged('jaw_dark',()=>planarPlate([0,0,0],[1,0,0],darkProfile,[darkCutout],movingCenterC,movingThickness,palette.dark,.023));
-    transformRange(darkStart,movingPosition,movingNormal);
-    // Small flat contact toes only. Photos do not show the long serrated
-    // strips that were invented in V4.
-    tagged('jaw_pale_tip',()=>box([1.073,-.050,fixedCenterC],[.055,.059,.046],0,palette.cream,.013));
-    const darkTipStart=tagged('jaw_dark_tip',()=>box([1.069,-.052,movingCenterC],[.058,.065,.056],0,palette.dark,.013));
+    function finger(component,profile,cutout,width,center,centerSlope,widthSlope,color,moving) {
+      const first=tagged(component,()=>planarPlate([0,0,0],[1,0,0],profile,[cutout],0,width,color,.019,true));
+      for(let i=first;i<points.length;i++) {
+        const p=points[i],t=p.x,widthScale=1+widthSlope*t,z=p.z;
+        const position=[t,p.y+.095*t,center+centerSlope*t+z*widthScale];
+        const normal=normalize([p.nx-.095*p.ny-(centerSlope+z*widthSlope)*p.nz/widthScale,p.ny,p.nz/widthScale]);
+        [p.x,p.y,p.z]=moving?movingPosition(position):position;
+        [p.nx,p.ny,p.nz]=moving?movingNormal(normal):normal;
+      }
+    }
+    finger('jaw_pale',paleProfile,paleCutout,.120,-.130,.072,-.375,palette.cream,false);
+    finger('jaw_dark',darkProfile,darkCutout,.180,.205,0,-.560,palette.dark,true);
+    tagged('jaw_pale_tip',()=>box([.781,.024,-.074],[.054,.061,.087],0,palette.cream,.013));
+    const darkTipStart=tagged('jaw_dark_tip',()=>box([.772,.024,.205],[.054,.065,.102],0,palette.dark,.013));
     transformRange(darkTipStart,movingPosition,movingNormal);
     tagged('fixed_cradle',()=>{
-      box([-.133,-.055,-.058],[.082,.272,.183],0,palette.dark,.027);
-      box([-.083,-.177,-.054],[.184,.051,.122],0,palette.cream,.022);
+      box([-.151,-.055,-.035],[.082,.272,.310],0,palette.dark,.027);
+      box([-.085,-.177,-.094],[.184,.051,.175],0,palette.cream,.022);
     });
-    // The visible four-screw horn is on the TOP heel face, normal to H.
-    // Its H shaft is in the triangular sidewall plane, not normal to it.
-    tagged('claw_servo',()=>box([hinge[0],-.039,hinge[2]],[.192,.257,.220],0,palette.dark,.032));
-    tagged('horn_top',()=>{
-      orientedTube([hinge[0],.098,hinge[2]],[hinge[0],.126,hinge[2]],.058,palette.dark,3,22);
-      box([hinge[0]+.018,.135,hinge[2]+.018],[.190,.026,.164],0,palette.dark,.023);
-      for(const l of [-.041,.041]) for(const c of [-.041,.041]) {
-        orientedTube([hinge[0]+l,.148,hinge[2]+c],[hinge[0]+l,.159,hinge[2]+c],.013,palette.cream,2,9);
-        dottedLine([hinge[0]+l-.006,.162,hinge[2]+c],[hinge[0]+l+.006,.162,hinge[2]+c],palette.dark,.005,.43);
+    // The H-axis shaft is at the moving finger's heel, to one side of the
+    // mouth. The four-screw face and its rounded heel turn with that finger.
+    tagged('claw_servo',()=>box([-.030,-.039,hinge[2]],[.270,.257,.220],0,palette.dark,.032));
+    const hornStart=tagged('horn_top',()=>{
+      orientedTube([hinge[0],.098,hinge[2]],[hinge[0],.126,hinge[2]],.074,palette.dark,3,25);
+      // Draw an L-C plate, then turn its extrusion axis onto H.
+      const plateStart=points.length;
+      const heel=[[-.112,-.070],[-.094,-.103],[.024,-.108],[.091,-.068],[.134,-.044],[.134,.074],[-.068,.103],[-.112,.057]];
+      planarPlate([0,0,0],[1,0,0],heel,[],0,.028,palette.dark,.017,true);
+      transformRange(plateStart,p=>[hinge[0]+p[0],.136+p[2],hinge[2]+p[1]],n=>[n[0],n[2],n[1]]);
+      for(const l of [-.046,.046]) for(const c of [-.046,.046]) {
+        orientedTube([hinge[0]+l,.151,hinge[2]+c],[hinge[0]+l,.164,hinge[2]+c],.015,palette.cream,2,11);
+        dottedLine([hinge[0]+l-.007,.167,hinge[2]+c],[hinge[0]+l+.007,.167,hinge[2]+c],palette.dark,.005,.43);
       }
     });
+    transformRange(hornStart,movingPosition,movingNormal);
 
     // Camera assembly: optical axis and PCB normal are the same vector.
-    // Lens center is above the heel, aimed at a target INSIDE the narrowing
-    // closing gap near the toes. All board, barrel and hardware share one
-    // rigid camera transform; the support is entirely behind the board.
+    // Preserve the reference-matched board, barrel, mount and optical axis.
+    // The raised contact toes keep this ray inside the shortened mouth. All
+    // camera hardware shares one rigid pose; its support stays behind the PCB.
     const boardCenter=[.060,.390,0];
     const opticalTarget=[.900,-.030,-.023];
     const opticalAxis=normalize(subtract(opticalTarget,boardCenter));
