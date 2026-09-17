@@ -10,6 +10,7 @@
   in vec3 normal;
   in vec4 color;
   in vec2 style;
+  in float wavePart;
   uniform vec4 camera;
   uniform vec2 projection;
   uniform float pixelRatio;
@@ -70,8 +71,8 @@
     const program=gl.createProgram();gl.attachShader(program,vs);gl.attachShader(program,fs);gl.linkProgram(program);
     if(!gl.getProgramParameter(program,gl.LINK_STATUS))throw new Error(gl.getProgramInfoLog(program));
     gl.deleteShader(vs);gl.deleteShader(fs);
-    const uniforms=Object.fromEntries(['camera','projection','pixelRatio','dotScale','pass','viewport','pointer','waveOrigin','waveDirection','waveAge','motion'].map(k=>[k,gl.getUniformLocation(program,k)]));
-    const attributes=Object.fromEntries(['position','normal','color','style'].map(k=>[k,gl.getAttribLocation(program,k)]));
+    const uniforms=Object.fromEntries(['camera','projection','pixelRatio','dotScale','pass','viewport','pointer','waveOrigins','waveDirections','waveAges','motion'].map(k=>[k,gl.getUniformLocation(program,k.startsWith('wave')?k+'[0]':k)]));
+    const attributes=Object.fromEntries(['position','normal','color','style','wavePart'].map(k=>[k,gl.getAttribLocation(program,k)]));
     const buffers=[];
     const bind=(name,values,size)=>{
       const buffer=gl.createBuffer();buffers.push(buffer);gl.bindBuffer(gl.ARRAY_BUFFER,buffer);gl.bufferData(gl.ARRAY_BUFFER,values,gl.STATIC_DRAW);
@@ -82,30 +83,32 @@
       const c=parseInt(color.slice(1),16);return[(c>>16&255)/255,(c>>8&255)/255,(c&255)/255];
     };
     const cloud=gl.createVertexArray();gl.bindVertexArray(cloud);
-    const count=data.points.length,p=new Float32Array(count*3),n=new Float32Array(count*3),c=new Float32Array(count*4),s=new Float32Array(count*2);
+    const count=data.points.length,p=new Float32Array(count*3),n=new Float32Array(count*3),c=new Float32Array(count*4),s=new Float32Array(count*2),parts=new Float32Array(count);
     data.points.forEach((v,i)=>{
       p.set([v.x,v.y,v.z],i*3);n.set([v.nx||0,v.ny||0,v.nz||0],i*3);
-      c.set([...rgba(v.color),v.opacity??1],i*4);s.set([v.size||.75,v.shell?1:0],i*2);
+      c.set([...rgba(v.color),v.opacity??1],i*4);s.set([v.size||.75,v.shell?1:0],i*2);parts[i]=window.DotWaves.partIndex(v.part);
     });
-    bind('position',p,3);bind('normal',n,3);bind('color',c,4);bind('style',s,2);
+    bind('position',p,3);bind('normal',n,3);bind('color',c,4);bind('style',s,2);bind('wavePart',parts,1);
     let surface=null,indexCount=0;
     if(data.mesh){
       surface=gl.createVertexArray();gl.bindVertexArray(surface);
       bind('position',data.mesh.positions instanceof Float32Array?data.mesh.positions:new Float32Array(data.mesh.positions),3);
-      for(const name of ['normal','color','style'])gl.disableVertexAttribArray(attributes[name]);
-      gl.vertexAttrib3f(attributes.normal,0,0,0);gl.vertexAttrib4f(attributes.color,0,0,0,0);gl.vertexAttrib2f(attributes.style,0,0);
+      for(const name of ['normal','color','style','wavePart'])gl.disableVertexAttribArray(attributes[name]);
+      gl.vertexAttrib3f(attributes.normal,0,0,0);gl.vertexAttrib4f(attributes.color,0,0,0,0);gl.vertexAttrib2f(attributes.style,0,0);gl.vertexAttrib1f(attributes.wavePart,window.DotWaves.partIndex(data.mesh.part));
       const indices=data.mesh.indices instanceof Uint32Array?data.mesh.indices:new Uint32Array(data.mesh.indices);
       const ib=gl.createBuffer();buffers.push(ib);gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER,ib);gl.bufferData(gl.ELEMENT_ARRAY_BUFFER,indices,gl.STATIC_DRAW);indexCount=indices.length;
     }
     // Only opaque surface points participate in the arm's point-splat depth pass.
     const shellIndices=new Uint32Array(data.points.flatMap((v,i)=>v.shell?[i]:[]));
     gl.bindVertexArray(cloud);const shellBuffer=gl.createBuffer();buffers.push(shellBuffer);gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER,shellBuffer);gl.bufferData(gl.ELEMENT_ARRAY_BUFFER,shellIndices,gl.STATIC_DRAW);
+    const waveOrigins=new Float32Array(12),waveDirections=new Float32Array(12),waveAges=new Float32Array(4);
     return {
-      draw({w,h,scale,yaw,pitch,now,calm,pointer,wave,dotScale=1}){
+      draw({w,h,scale,yaw,pitch,now,calm,pointer,waves=[],dotScale=1}){
         gl.viewport(0,0,canvas.width,canvas.height);gl.clearColor(0,0,0,0);gl.clearDepth(1);gl.depthMask(true);gl.colorMask(true,true,true,true);gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);
         gl.useProgram(program);gl.uniform4f(uniforms.camera,Math.cos(yaw),Math.sin(yaw),Math.cos(pitch),Math.sin(pitch));
         gl.uniform2f(uniforms.projection,2*scale/w,2*scale/h);gl.uniform2f(uniforms.viewport,w,h);gl.uniform1f(uniforms.pixelRatio,canvas.width/w);gl.uniform1f(uniforms.dotScale,dotScale*Math.max(.8,Math.min(1.3,scale/100)));
-        gl.uniform2f(uniforms.pointer,pointer.x,pointer.y);gl.uniform3fv(uniforms.waveOrigin,wave?.origin||[0,0,0]);gl.uniform3fv(uniforms.waveDirection,wave?.direction||[0,0,1]);gl.uniform1f(uniforms.waveAge,wave?(now-wave.start)/1000:10);gl.uniform1f(uniforms.motion,calm?0:1);
+        for(let slot=0;slot<4;slot++){const wave=waves[slot];waveOrigins.set(wave?.origin||[0,0,0],slot*3);waveDirections.set(wave?.direction||[0,0,1],slot*3);waveAges[slot]=wave?(now-wave.start)/1000:10;}
+        gl.uniform2f(uniforms.pointer,pointer.x,pointer.y);gl.uniform3fv(uniforms.waveOrigins,waveOrigins);gl.uniform3fv(uniforms.waveDirections,waveDirections);gl.uniform1fv(uniforms.waveAges,waveAges);gl.uniform1f(uniforms.motion,calm?0:1);
         gl.enable(gl.DEPTH_TEST);gl.depthFunc(gl.LEQUAL);gl.disable(gl.BLEND);gl.colorMask(false,false,false,false);
         if(surface){gl.bindVertexArray(surface);gl.uniform1i(uniforms.pass,0);gl.drawElements(gl.TRIANGLES,indexCount,gl.UNSIGNED_INT,0);}
         gl.bindVertexArray(cloud);gl.uniform1i(uniforms.pass,1);gl.drawElements(gl.POINTS,shellIndices.length,gl.UNSIGNED_INT,0);

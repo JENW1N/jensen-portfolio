@@ -5,7 +5,7 @@
  let scenes=[],frame=0,last=0;
  function source(type,state={}){const data=window.MathModels?.[type]?.(state)||window.ProjectModels?.[type]?.();return Array.isArray(data)?{points:data,flat:false}:data;}
  class Scene{
-  constructor(el){this.el=el;this.canvas=el.querySelector('canvas');this.type=el.dataset.sculpture;this.figure=el.closest('.math-figure');this.state=()=>Object.fromEntries([...(this.figure?.querySelectorAll('[data-control]')||[])].map(c=>[c.dataset.control,c.value]));this.data=source(this.type,this.state());this.sculpted=['arm','boat','resistor'].includes(this.type);this.physical=['arm','boat','resistor','voxel'].includes(this.type);this.initRenderer();this.orbit=0;this.yaw=this.type==='voxel'?.65:this.type==='boat'?-.52:this.type==='arm'?-.20:.28;this.pitch=this.type==='voxel'?.28:this.type==='boat'?.26:this.type==='arm'?.08:.16;this.pointer={down:false,x:-1000,y:-1000};this.wave=null;this.visible=false;this.life=new AbortController();if(this.renderer){this.canvas.addEventListener('webglcontextlost',e=>{if(e.currentTarget!==this.canvas)return;e.preventDefault();this.contextLost=true;},{signal:this.life.signal});this.canvas.addEventListener('webglcontextrestored',e=>{if(e.currentTarget!==this.canvas)return;this.initRenderer();this.contextLost=false;this.fit();wake();},{signal:this.life.signal});}this.surface=el.querySelector('.sculpture-surface');this.resize=new ResizeObserver(()=>{this.fit();wake();});this.resize.observe(el);this.observer=new IntersectionObserver(entries=>{this.visible=entries[0].isIntersecting;wake();});this.observer.observe(el);this.fit();this.bind();this.updateReadout();if(this.figure)this.figure.querySelectorAll('[data-control]').forEach(control=>control.addEventListener('input',()=>{this.data=source(this.type,this.state());this.updateReadout();this.draw(performance.now(),0);wake();},{signal:this.life.signal}));}
+  constructor(el){this.el=el;this.canvas=el.querySelector('canvas');this.type=el.dataset.sculpture;this.figure=el.closest('.math-figure');this.state=()=>Object.fromEntries([...(this.figure?.querySelectorAll('[data-control]')||[])].map(c=>[c.dataset.control,c.value]));this.data=source(this.type,this.state());this.sculpted=['arm','boat','resistor'].includes(this.type);this.physical=['arm','boat','resistor','voxel'].includes(this.type);this.initRenderer();this.orbit=0;this.yaw=this.type==='voxel'?.65:this.type==='boat'?-.52:this.type==='arm'?-.20:.28;this.pitch=this.type==='voxel'?.28:this.type==='boat'?.26:this.type==='arm'?.08:.16;this.pointer={down:false,x:-1000,y:-1000};this.wave=null;this.waves=Array(4).fill(null);this.visible=false;this.life=new AbortController();if(this.renderer){this.canvas.addEventListener('webglcontextlost',e=>{if(e.currentTarget!==this.canvas)return;e.preventDefault();this.contextLost=true;},{signal:this.life.signal});this.canvas.addEventListener('webglcontextrestored',e=>{if(e.currentTarget!==this.canvas)return;this.initRenderer();this.contextLost=false;this.fit();wake();},{signal:this.life.signal});}this.surface=el.querySelector('.sculpture-surface');this.resize=new ResizeObserver(()=>{this.fit();wake();});this.resize.observe(el);this.observer=new IntersectionObserver(entries=>{this.visible=entries[0].isIntersecting;wake();});this.observer.observe(el);this.fit();this.bind();this.updateReadout();if(this.figure)this.figure.querySelectorAll('[data-control]').forEach(control=>control.addEventListener('input',()=>{this.data=source(this.type,this.state());this.updateReadout();this.draw(performance.now(),0);wake();},{signal:this.life.signal}));}
   initRenderer(){
    this.renderer=null;
    if(this.sculpted)try{this.renderer=window.createPointRenderer?.(this.canvas,this.data);}catch{
@@ -26,10 +26,10 @@
    if(!this.physical){if(!reduced())this.wave={...screen,start:now};return;}
    const {scale,yaw,pitch}=this.view(),cy=Math.cos(yaw),sy=Math.sin(yaw),cp=Math.cos(pitch),sp=Math.sin(pitch);
    const rotate=p=>{const x=p[0]*cy+p[2]*sy,z=-p[0]*sy+p[2]*cy;return[x,p[1]*cp-z*sp,p[1]*sp+z*cp];};
-   const age=this.wave?(now-this.wave.start)/1000:10;
    const candidates=[];let nearest=Infinity;
    for(const point of this.data.points){
-    const q=rotate(window.DotWaves.displace([point.x,point.y,point.z],this.wave,age));
+    if(point.part==='wake')continue;
+    const q=rotate(this.displacePoint(point,now));
     if(Number.isFinite(point.nx)){
      const n=rotate([point.nx,point.ny,point.nz]);
      if(n[0]*-q[0]+n[1]*-q[1]+n[2]*(5-q[2])<-.025)continue;
@@ -45,7 +45,7 @@
    if(!hit)return;
    const p=hit.point,normal=Number.isFinite(p.nx)?[p.nx,p.ny,p.nz]:[-sy*cp,sp,cy*cp];
    const size=Math.hypot(...normal)||1;
-   this.wave={origin:[p.x,p.y,p.z],direction:normal.map(v=>v/size),start:now};
+   this.waves[window.DotWaves.partIndex(p.part)]={origin:[p.x,p.y,p.z],direction:normal.map(v=>v/size),start:now};
   }
   bind(){
    if(!this.surface)return;
@@ -82,8 +82,14 @@
     wake();
    },opts);
   }
-  expireWave(now){if(this.wave&&now-this.wave.start>=(this.physical?window.DotWaves.duration:2.6)*1000)this.wave=null;}
-  draw(now,dt){this.expireWave(now);if(!this.data||!this.w||!this.h||this.contextLost)return;const age=this.wave?(now-this.wave.start)/1000:10;const c=this.ctx,calm=reduced();if(c)c.clearRect(0,0,this.w,this.h);if(!calm&&!this.pointer.down&&!this.data.flat){if(this.sculpted)this.orbit+=dt*.24;else this.yaw+=dt*.085;}const {scale,yaw}=this.view();if(this.renderer){this.renderer.draw({w:this.w,h:this.h,scale,yaw,pitch:this.pitch,now,calm,pointer:this.pointer,wave:this.wave,dotScale:this.type==='arm'?1.38:this.type==='resistor'?1.15:1.1});return;}const cy=Math.cos(yaw),sy=Math.sin(yaw),cp=Math.cos(this.pitch),sp=Math.sin(this.pitch);const projected=this.data.points.map((p,i)=>{const displaced=this.physical?window.DotWaves.displace([p.x,p.y,p.z],this.wave,age):[p.x,p.y,p.z];let [x,y,z]=displaced;let nz=null,ny=null;if(!this.data.flat){const tx=x*cy+z*sy,tz=-x*sy+z*cy;x=tx;z=tz;const ty=y*cp-z*sp;z=y*sp+z*cp;y=ty;}if(Number.isFinite(p.nx)){const normalZ=-p.nx*sy+p.nz*cy;nz=p.ny*sp+normalZ*cp;ny=p.ny*cp-normalZ*sp;if(nz<-.08)return null;}const perspective=this.data.flat?1:5/(5-z);return{p,i,z,nz,ny,x:this.w/2+x*scale*perspective,y:this.h/2-y*scale*perspective,r:perspective};}).filter(Boolean);if(!this.data.flat)projected.sort((a,b)=>a.z-b.z);
+  displacePoint(p,now){const wave=this.waves[window.DotWaves.partIndex(p.part)];return window.DotWaves.displace([p.x,p.y,p.z],wave,wave?(now-wave.start)/1000:10);}
+  hasWave(){return this.wave||this.waves.some(Boolean);}
+  clearWaves(){this.wave=null;this.waves.fill(null);}
+  expireWave(now){
+   if(this.wave&&now-this.wave.start>=2600)this.wave=null;
+   for(let slot=0;slot<this.waves.length;slot++)if(this.waves[slot]&&now-this.waves[slot].start>=window.DotWaves.duration*1000)this.waves[slot]=null;
+  }
+  draw(now,dt){this.expireWave(now);if(!this.data||!this.w||!this.h||this.contextLost)return;const age=this.wave?(now-this.wave.start)/1000:10;const c=this.ctx,calm=reduced();if(c)c.clearRect(0,0,this.w,this.h);if(!calm&&!this.pointer.down&&!this.data.flat){if(this.sculpted)this.orbit+=dt*.24;else this.yaw+=dt*.085;}const {scale,yaw}=this.view();if(this.renderer){this.renderer.draw({w:this.w,h:this.h,scale,yaw,pitch:this.pitch,now,calm,pointer:this.pointer,waves:this.waves,dotScale:this.type==='arm'?1.38:this.type==='resistor'?1.15:1.1});return;}const cy=Math.cos(yaw),sy=Math.sin(yaw),cp=Math.cos(this.pitch),sp=Math.sin(this.pitch);const projected=this.data.points.map((p,i)=>{const displaced=this.physical?this.displacePoint(p,now):[p.x,p.y,p.z];let [x,y,z]=displaced;let nz=null,ny=null;if(!this.data.flat){const tx=x*cy+z*sy,tz=-x*sy+z*cy;x=tx;z=tz;const ty=y*cp-z*sp;z=y*sp+z*cp;y=ty;}if(Number.isFinite(p.nx)){const normalZ=-p.nx*sy+p.nz*cy;nz=p.ny*sp+normalZ*cp;ny=p.ny*cp-normalZ*sp;if(nz<-.08)return null;}const perspective=this.data.flat?1:5/(5-z);return{p,i,z,nz,ny,x:this.w/2+x*scale*perspective,y:this.h/2-y*scale*perspective,r:perspective};}).filter(Boolean);if(!this.data.flat)projected.sort((a,b)=>a.z-b.z);
    // Small depth splats keep the new mechanical surfaces opaque while preserving
    // the spaces between dots. Legacy diagrams keep their original renderer.
    let zbuffer=null, columns=0;
@@ -101,9 +107,9 @@
   }
   destroy(){this.life.abort();this.renderer?.dispose?.();this.resize.disconnect();this.observer.disconnect();}
  }
- function needsFrame(){return scenes.some(s=>s.visible&&(!reduced()||s.wave));}
+ function needsFrame(){return scenes.some(s=>s.visible&&(!reduced()||s.hasWave()));}
  function tick(now){frame=0;if(document.hidden)return;const dt=Math.min(.06,(now-last)/1000);if(now-last>=32){for(const s of scenes){s.expireWave(now);if(s.visible&&s.el.getBoundingClientRect().height)s.draw(now,dt);}last=now;}if(needsFrame())frame=requestAnimationFrame(tick);}
  function wake(){if(document.hidden)return;if(reduced())for(const s of scenes)if(s.visible)s.draw(performance.now(),0);if(!frame&&needsFrame())frame=requestAnimationFrame(tick);}
  window.DotScenes={mount(root){root.querySelectorAll('[data-sculpture]').forEach(el=>{if(!scenes.some(s=>s.el===el)&&(window.MathModels?.[el.dataset.sculpture]||window.ProjectModels?.[el.dataset.sculpture]))scenes.push(new Scene(el));});wake();},destroy(){scenes.forEach(s=>s.destroy());scenes=[];cancelAnimationFrame(frame);frame=0;},refresh(){scenes.forEach(s=>s.fit());wake();}};
- window.addEventListener('portfolio-motion',()=>{if(reduced())for(const s of scenes)s.wave=null;wake();});preference.addEventListener('change',wake);document.addEventListener('visibilitychange',()=>{if(document.hidden){cancelAnimationFrame(frame);frame=0;}else wake();});window.dispatchEvent(new Event('portfolio-ready'));
+ window.addEventListener('portfolio-motion',()=>{if(reduced())for(const s of scenes)s.clearWaves();wake();});preference.addEventListener('change',wake);document.addEventListener('visibilitychange',()=>{if(document.hidden){cancelAnimationFrame(frame);frame=0;}else wake();});window.dispatchEvent(new Event('portfolio-ready'));
 })();

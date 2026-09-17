@@ -117,7 +117,7 @@
       const center=positions.length/3-1,last=base+(count-1)*sides;
       for(let j=0;j<sides;j++)indices.push(center,last+j,last+(j+1)%sides);
     }
-    return {points,mesh:{positions:new Float32Array(positions),indices:new Uint32Array(indices)},flat:false};
+    return {points,mesh:{part:'resistor',positions:new Float32Array(positions),indices:new Uint32Array(indices)},flat:false};
   }
 
   function voxel() {
@@ -184,11 +184,13 @@
   }
   function boat() {
     const data=root.PortfolioMeshData.jetski();
+    data.mesh.part='jetski';
     gameBall(data.points,[1.04,.96,-.12],.45);
     // The craft planes across a small patch of water, with a stern wake.
     for(const sign of [-1,1]) for(let lane=0;lane<3;lane++)for(let i=0;i<84;i++){
       const t=i/83,p=[.97-2.95*t,-.80+.025*Math.sin(t*TAU*2+lane),sign*(.20+.65*Math.pow(t,.85)+lane*.09)];
       point(data.points,p,lane===0?C.green:C.teal,lane===0?.68:.54);
+      data.points[data.points.length-1].part='wake';
       data.points[data.points.length-1].opacity=(.24+.57*Math.sin(Math.PI*t))*(1-lane*.18);
     }
     // Center the taller game asset and floating ball together within the card.
