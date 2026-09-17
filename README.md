@@ -30,7 +30,7 @@ The layouts adapt to mobile widths. Vertical touch scrolling remains available o
 
 ## Project model fidelity
 
-Aurora follows the supplied product photograph and close-up photographs. The exploded composition presents a bare-wrist articulated arm, a detached camera-equipped claw, and a ping-pong paddle. The claw has opposed fixed and moving finger bodies, inward-facing contact surfaces, and a real jaw opening. The arm uses deep open X-braced links, transverse servo housings, a pale faceted yaw cover, and exposed electronics and cables. The paddle has a rounder blade, a narrow waist, and a distinct handle. Geometry is reconstructed from photographs; it is not recovered CAD or a dimensionally certified mechanism.
+Aurora follows the supplied product photograph and close-up photographs. The exploded composition presents a bare-wrist articulated arm, a detached camera-equipped claw, and a ping-pong paddle. The claw has pale and dark triangular fingers on opposite sides of the mouth. Its hinge runs through the top heel horn; the camera sits above the rear support, with its optical axis directed forward and down between the fingers. The arm uses deep open X-braced links, transverse servo housings, a pale faceted yaw cover, and exposed electronics and cables. The paddle has a round blade and an almost flush mounting neck, with only about 3% of the blade length exposed between the shoulder and actuator collar. Geometry is reconstructed from photographs; it is not recovered CAD or a dimensionally certified mechanism.
 
 Ohmlet shows a 1 kΩ ±5% axial resistor, with brown–black–red–gold bands, rounded shoulders, and formed tinned leads. Its analytic surface normals and depth mesh make the bands and body opaque while retaining the dot treatment.
 
