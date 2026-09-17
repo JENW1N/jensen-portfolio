@@ -1,32 +1,41 @@
-# Jensen Kohlmeyer — personal portfolio
+# Jensen Kohlmeyer — selected work
 
-A green terminal-style portfolio with a dotted name, interactive particle motion, and About Me, Math, Projects, and Games sections.
+A static portfolio with a dotted identity, interactive point-cloud project sculptures, and a source-backed mathematical work index. The former command-line interface has been removed.
 
-## Run locally
+## Local use
 
-This is a static HTML, CSS, and JavaScript site. It has no build step or package dependencies.
+Run `python3 -m http.server 8766` in this directory. Open `http://localhost:8766`.
 
-```sh
-python3 -m http.server 8080
-```
+Navigation preserves `?tab=about`, `?tab=math`, `?tab=projects`, and `?tab=games`. Mathematics also accepts `&group=green` or `&group=erdos`. Add `&still=1` for an initially paused preview.
 
-Open <http://localhost:8080>. The site opens on About Me. Section links use `?tab=about`, `?tab=math`, `?tab=projects`, and `?tab=games`.
+## Interaction
 
-## Files
+Project sculptures slowly rotate. Drag horizontally to turn, or focus a sculpture and use arrow keys. A press or Enter sends an elastic ripple through the points. Mathematical diagrams use light pulses, preserving their coordinates. The name retains its spring-based drag behavior. Motion pauses offscreen, in background tabs, or through the page's Pause motion control. Reduced-motion preferences default to paused; visitors can explicitly resume.
 
-- `index.html` — page metadata, font links, and entry point.
-- `app.js` — content, section navigation, and terminal commands.
-- `base.css` and `styles.css` — shared and portfolio-specific styles.
-- `wordmark.js` — the dotted name’s text fallback.
-- `identity-motion.js` — gentle idle motion, cursor interaction, press-and-drag pulling, and click/tap waves.
-- `favicon.svg` — terminal favicon.
+The layouts adapt to mobile widths. Vertical touch scrolling remains available on sculptures; horizontal dragging rotates them. Native tabs, disclosure controls, selects, ranges, keyboard focus, text explanations, and live calculation readouts accompany the canvases.
 
-The dots drift and brighten subtly while idle. Pressing starts a ripple; holding and dragging pulls nearby dots, and releasing lets them spring back. Cursor interaction remains active during idle motion. There is no replay control.
+## Source map
 
-The animation respects reduced-motion preferences, supports keyboard-triggered waves, and pauses when the name is offscreen or the page is hidden. Idle rendering runs at 30 frames per second, with a higher rate during interaction. Add `&still=1` to a section URL to preview the static mode.
+- `app.js`: content, navigation, expandable mathematics and controls.
+- `math-content.js`: thirteen manuscript summaries, scope, attribution and paper links.
+- `math-data.js`: exact finite-example inputs and certificate output.
+- `math-models.js`: mathematical diagrams and live calculations.
+- `project-models.js`: deterministic resistor, voxel, robot arm, and jet-ski/soccer-ball geometry.
+- `dot-scenes.js`: rendering, camera interaction, motion and lifecycle management.
+- `wordmark.js`, `identity-motion.js`: dotted name and interaction.
+- `papers/`: supplied manuscripts, E96 Lean source, and reproducible finite-instance certificate.
+- `base.css`, `styles.css`: layout, color, type and responsive states.
 
-Google Fonts supplies IBM Plex Mono and Space Grotesk; the page uses local fallback fonts when those requests are unavailable.
+## Mathematical fidelity
 
-## Edit content
+General results are attributed to the manuscripts. This portfolio does not imply independent acceptance or a fresh replay of their Lean developments. Each visual states whether it is the construction, a finite ingredient, or a combinatorial schematic. Finite computations were checked independently against the supplied sources.
 
-Change the links, project descriptions, and mathematical work in `app.js`. Mathematical entries describe the linked announcements or work listed in the profile; they are not a claim that every listed open problem has been solved.
+The E96 example uses epsilon 10^-10, eight seeds and 256 subset rotations. `python3 papers/verify_erdos96.py` regenerates its data with exact rational arithmetic and certified square-root enclosures. The certificate establishes a finite 2,048-vertex strictly convex instance and 1,024 selected unit pairs using the manuscript's support lemma; it does not prove the asymptotic theorem. True-scale dots necessarily merge on screen; coordinate and angle lenses disclose their magnification.
+
+The small E944 graph illustrates punctured colorings and is explicitly **not** an edge-resilient witness. Green 47 concerns exact containment, Green 51 the one-half-density regime, and Green 40 radius two. Each entry records its own remaining scope limits.
+
+## Static hosting
+
+Run `python3 prepare-static.py` to copy the public files into `dist/`. `.openai/hosting.json` binds the existing private Sites preview. Keep the static output matched to the root source when publishing.
+
+Google Fonts provides Space Grotesk and IBM Plex Mono, with system fallbacks.

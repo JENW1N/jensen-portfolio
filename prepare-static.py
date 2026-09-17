@@ -1,0 +1,11 @@
+"""Copy this dependency-free site's public assets to the hosting output."""
+from pathlib import Path
+import shutil
+root = Path(__file__).resolve().parent
+out = root / 'dist'
+out.mkdir(exist_ok=True)
+files = ['index.html','favicon.svg','base.css','styles.css','app.js','wordmark.js','identity-motion.js','math-content.js','math-data.js','math-models.js','project-models.js','dot-scenes.js']
+for name in files:
+    shutil.copy2(root / name, out / name)
+shutil.copytree(root / 'papers', out / 'papers', dirs_exist_ok=True)
+print(f'Prepared {len(files)} entry assets and {len(list((out / "papers").iterdir()))} source documents.')

@@ -1,76 +1,47 @@
 (() => {
-  const qs = new URLSearchParams(location.search);
-  const design = '12';
-  const app = document.getElementById('app');
-  const links = {
-    x:'https://x.com/jen_w1n', aurora:'https://aurora-arms.com/', ohmlet:'https://ohmlet.io/',
-    minecraftish:'https://minecraftish.com/', rocket:'https://rocketwake.io/',
-    green47:'https://x.com/jen_w1n/status/2097566559770116113', green51:'https://x.com/jen_w1n/status/2097566756608921897'
-  };
-  const concepts = [['12', 'Personal index']];
-  const out = (key,text,cls='') => `<a class="${cls}" href="${links[key]}" target="_blank" rel="noopener noreferrer">${text}</a>`;
-  const sections = [...(design==='12'?[['about','00','About me','Introduction']]:[]),['math','01','Math','Green’s / Erdős'],['projects','02','Projects','Aurora / Ohmlet'],['games','03','Games','Minecraftish / Rocket Wake']];
-  const tabs = () => `<div class="category-tabs" role="tablist" aria-label="Portfolio sections">${sections.map(([key,n,label,detail],index)=>`<button type="button" role="tab" id="tab-${key}" data-section="${key}" aria-selected="${index===0}" aria-controls="collection-panel" tabindex="${index===0?0:-1}"><span class="tab-number">${n}</span><span class="tab-name">${label}</span><span class="tab-detail">${detail}</span><span class="tab-pointer" aria-hidden="true">↗</span></button>`).join('')}</div>`;
-  const panel = () => `<section id="collection-panel" class="collection-panel" role="tabpanel" aria-labelledby="tab-math" tabindex="0"></section>`;
-  const templates = {
-    '12': () => `<div class="branch index-console"><header class="index-header"><p class="index-caption"><span aria-hidden="true">[</span> Personal index <span aria-hidden="true">]</span></p>${out('x','@jen_w1n <span aria-hidden="true">↗</span>')}</header><section class="index-identity"><div class="identity-display"><h1 class="identity-wordmark"><span class="sr-only">Jensen Kohlmeyer</span><span class="ascii-lockup" aria-hidden="true"><span class="identity-ascii" data-identity-word="JENSEN"></span><span class="identity-ascii" data-identity-word="KOHLMEYER"></span></span></h1><canvas class="identity-field" aria-hidden="true"></canvas><button class="identity-surface" type="button" aria-label="Send a wave through the dotted name"></button></div></section><section class="index-workspace">${tabs()}${panel()}<div class="command-terminal"><div class="command-response" aria-live="polite"></div><form class="command-form"><label for="command-input">~$</label><input id="command-input" aria-label="Terminal command" autocomplete="off" spellcheck="false" placeholder="Enter a command · try help"><button type="submit" aria-label="Run command">↵</button></form></div></section></div>`,
-  };
-  document.body.dataset.design=design;
-  document.title=`Jensen Kohlmeyer — ${concepts.find(c=>c[0]===design)[1]}`;
-  app.innerHTML=templates[design]();
-  if(design==='12'){
-    document.title='Jensen Kohlmeyer — Personal index';
-    document.querySelector('meta[name="description"]').content='Engineering and mathematics at Purdue. Mathematical work, robotics, circuit simulation, and browser games by Jensen Kohlmeyer.';
-    const favicon='<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32"><rect width="32" height="32" rx="5" fill="#174b3d"/><path d="m7 10 7 6-7 6m12 0h7" fill="none" stroke="#eaf292" stroke-width="3"/></svg>';
-    document.querySelector('link[rel="icon"]').href='data:image/svg+xml,'+encodeURIComponent(favicon);
+  'use strict';
+  const escapeHTML = value => String(value).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+  const sections = [['about','00','About me'],['math','01','Mathematics'],['projects','02','Projects'],['games','03','Games']];
+  const query = new URLSearchParams(location.search);
+  let active = sections.some(s=>s[0]===query.get('tab')) ? query.get('tab') : 'about';
+  let group = query.get('group')==='green' ? 'green' : 'erdos';
+  const external = (url,label,cls='text-link') => `<a class="${cls}" href="${url}" target="_blank" rel="noopener noreferrer">${label}<span aria-hidden="true">↗</span></a>`;
+  const projects = [
+    {id:'aurora',name:'Aurora',kind:'Robotics',shape:'arm',section:'projects',url:'https://aurora-arms.com/',tag:'From an idea to a moving mechanism.',copy:'An articulated robotic arm exploring everyday tasks, with interchangeable claw and paddle attachments.',action:'Explore Aurora'},
+    {id:'ohmlet',name:'Ohmlet',kind:'Circuit simulation',shape:'resistor',section:'projects',url:'https://ohmlet.io/',tag:'A workbench for electrical curiosity.',copy:'Build circuits on a 3D breadboard. Place components, connect wires, and explore how a circuit behaves.',action:'Open the workbench'},
+    {id:'minecraftish',name:'Minecraftish',kind:'Everwild · voxel world',shape:'voxel',section:'games',url:'https://minecraftish.com/',tag:'A small block. An open-ended world.',copy:'A browser-based voxel world for building, wandering, and finding out what is over the next hill.',action:'Enter the world'},
+    {id:'rocket-wake',name:'Rocket Wake',kind:'Water · motion · play',shape:'boat',section:'games',url:'https://rocketwake.io/',tag:'Take the game out onto the water.',copy:'Jet skis, an open-water arena, and a soccer ball. A browser game built around motion and play.',action:'Play Rocket Wake'}
+  ];
+  const sculpture = (shape,label,extra='') => `<div class="sculpture ${extra}" data-sculpture="${shape}"><canvas aria-hidden="true"></canvas><button class="sculpture-surface" aria-label="${extra.includes('math') ? 'Send a light pulse through ' + label + '. Mathematical coordinates stay fixed.' : 'Interact with ' + label + '. Drag to turn; use arrow keys to rotate and Enter for a ripple.'}"></button><span class="sculpture-hint" aria-hidden="true">${extra.includes('math') ? 'tap for a light pulse · coordinates stay fixed' : 'drag to turn · tap to ripple'}</span></div>`;
+  document.getElementById('app').innerHTML = `<div class="portfolio"><header class="masthead"><a href="?tab=about" class="masthead-label">J / K <span>Personal index</span></a><div class="masthead-right"><button class="motion-toggle" aria-pressed="false">Pause motion</button>${external('https://x.com/jen_w1n','@jen_w1n')}</div></header><section class="identity-section" aria-label="Jensen Kohlmeyer"><div class="identity-display"><h1 class="identity-wordmark"><span class="sr-only">Jensen Kohlmeyer</span><span class="ascii-lockup" aria-hidden="true"><span class="identity-ascii" data-identity-word="JENSEN"></span><span class="identity-ascii" data-identity-word="KOHLMEYER"></span></span></h1><canvas class="identity-field" aria-hidden="true"></canvas><button class="identity-surface" aria-label="Send a wave through the dotted name"></button></div><div class="identity-caption"><span>Engineering & mathematics at Purdue</span><span>Ideas, made tangible.</span></div></section><nav class="category-tabs" role="tablist" aria-label="Portfolio sections">${sections.map(([key,num,label])=>`<button type="button" id="tab-${key}" role="tab" data-section="${key}" aria-controls="collection-panel"><span class="tab-number">${num}</span>${label}<span class="tab-indicator" aria-hidden="true">↗</span></button>`).join('')}</nav><section id="collection-panel" class="collection-panel" role="tabpanel" tabindex="0"></section><footer><span>Jensen Kohlmeyer</span><span>Mathematics / engineering / a little play</span>${external('https://github.com/JENW1N','GitHub')}</footer></div>`;
+  const projectCard = p => `<article class="project-card" id="${p.id}"><div class="project-art"><span class="art-label">${p.kind}</span>${sculpture(p.shape,p.name)}</div><div class="project-copy"><div class="project-title"><h3>${p.name}</h3><span aria-hidden="true">↗</span></div><p class="project-tag">${p.tag}</p><p>${p.copy}</p>${external(p.url,p.action)}</div></article>`;
+  const feature = (shape,kicker,title,section) => `<button class="feature" data-open="${section}"><span class="feature-kicker">${kicker}</span><div class="feature-art" data-sculpture="${shape}" data-passive="true"><canvas aria-hidden="true"></canvas></div><span class="feature-title">${title}<span aria-hidden="true">↗</span></span></button>`;
+  function bindTabKeys(el) { el?.addEventListener('keydown',e=>{if(!['ArrowLeft','ArrowRight','Home','End'].includes(e.key))return;const btns=[...el.querySelectorAll('[role=tab]')];let i=btns.indexOf(document.activeElement);if(i<0)return;e.preventDefault();i=e.key==='Home'?0:e.key==='End'?btns.length-1:(i+(e.key==='ArrowRight'?1:-1)+btns.length)%btns.length;btns[i].click();document.getElementById(btns[i].id)?.focus({preventScroll:true});}); }
+  function render() {
+    window.DotScenes?.destroy();
+    document.querySelectorAll('[data-section]').forEach(b=>{b.setAttribute('aria-selected',b.dataset.section===active);b.tabIndex=b.dataset.section===active?0:-1;});
+    const panel=document.getElementById('collection-panel'); panel.setAttribute('aria-labelledby','tab-'+active);panel.dataset.section=active;
+    if(active==='about') panel.innerHTML=`<div class="intro"><h2>I like finding the shape<br>of an idea.</h2><div class="intro-copy"><p>I’m Jensen. I study engineering and mathematics at Purdue, work on open mathematical questions, and make things you can interact with.</p><p>Sometimes that’s a construction inside a proof. Sometimes it’s a circuit, a robot, or a world in your browser.</p></div></div><div class="section-kicker"><span>Explore the work</span><span>01 — 03</span></div><div class="featured-grid">${feature('math96','01 / Mathematics','A closer look at the proof','math')}${feature('resistor','02 / Projects','Ideas you can build','projects')}${feature('boat','03 / Games','Room to play','games')}</div>`;
+    else if(active==='projects'||active==='games') panel.innerHTML=`<div class="section-heading"><div><p class="eyebrow">${active==='projects'?'02 / Build':'03 / Play'}</p><h2>${active==='projects'?'Things I’m making.':'Worlds to get lost in.'}</h2></div><p>${active==='projects'?'Circuits, mechanisms, and the space between an idea and a working thing.':'Experiments in movement, exploration, and making your own fun.'}</p></div><div class="project-grid">${projects.filter(p=>p.section===active).map(projectCard).join('')}</div>`;
+    else renderMath(panel);
+    panel.querySelectorAll('[data-open]').forEach(b=>b.addEventListener('click',()=>choose(b.dataset.open)));
+    window.DotScenes?.mount(panel);
+    const u=new URL(location.href);u.searchParams.set('tab',active);if(active==='math')u.searchParams.set('group',group);else u.searchParams.delete('group');history.replaceState(null,'',u);
   }
-  let active=sections.some(([key])=>key===qs.get('tab'))?qs.get('tab'):sections[0][0];
-  let mathGroup='greens';
-  const items = {
-    projects:[
-      {n:'01',name:'Aurora',label:'ROBOTICS',copy:'A robotic arm with claw and paddle attachments.',key:'aurora',action:'Explore Aurora'},
-      {n:'02',name:'Ohmlet',label:'CIRCUIT SIMULATION',copy:'A 3D breadboard for building and exploring circuits.',key:'ohmlet',action:'Open Ohmlet'}
-    ],
-    games:[
-      {n:'01',name:'Minecraftish',label:'EVERWILD / VOXEL WORLD',copy:'A browser world for building, wandering, and exploring.',key:'minecraftish',action:'Enter the world'},
-      {n:'02',name:'Rocket Wake',label:'BROWSER GAME',copy:'Jet skis, open water, and a reason to take a detour.',key:'rocket',action:'Open Rocket Wake'}
-    ],
-    greens:[
-      {n:'47',name:'Green’s #47',label:'COUNTEREXAMPLE',copy:'Counterexample announcement, with help from Astra.',key:'green47',action:'Read the announcement'},
-      {n:'51',name:'Green’s #51',label:'ONE-HALF CASE',copy:'Proof and formalization announcement, with Astra.',key:'green51',action:'Read the announcement'}
-    ]
-  };
-  const titles={about:['About me',''],math:['Mathematics','Following a few open questions.'],projects:['Projects','Things I’ve been making.'],games:['Games','Worlds you can step into.']};
-  const card = item => out(item.key,`<span class="item-number">${item.n}</span><div class="item-main"><span class="item-label">${item.label}</span><h3>${item.name}</h3><p>${item.copy}</p><span class="item-action">${item.action} ↗</span></div><span class="item-arrow" aria-hidden="true">↗</span>`,'collection-item');
-  function render(){
-    document.querySelectorAll('[data-section]').forEach(button=>{const yes=button.dataset.section===active;button.setAttribute('aria-selected',yes);button.tabIndex=yes?0:-1;});
-    document.querySelectorAll('[data-path]').forEach(node=>node.textContent=active);
-    const content=document.getElementById('collection-panel');
-    content.setAttribute('aria-labelledby','tab-'+active);
-    content.dataset.section=active;
-    const subnav=active==='math'?`<div class="math-tabs" role="tablist" aria-label="Mathematics collections"><button type="button" role="tab" id="tab-greens" aria-selected="${mathGroup==='greens'}" aria-controls="math-results" tabindex="${mathGroup==='greens'?0:-1}" data-math="greens">Green’s</button><button type="button" role="tab" id="tab-erdos" aria-selected="${mathGroup==='erdos'}" aria-controls="math-results" tabindex="${mathGroup==='erdos'?0:-1}" data-math="erdos">Erdős</button></div>`:'';
-    let contents;
-    if(active==='about'){
-      contents=`<div class="about-content"><p class="about-lead">I study engineering and mathematics at Purdue.</p><div class="about-detail"><p>I work on mathematical problems and build interactive projects for the web.</p><p>Here you’ll find my work on Green’s and Erdős problems, projects like Aurora and Ohmlet, and the games I’m making.</p></div></div>`;
-    }else if(active==='math'&&mathGroup==='erdos'){
-      contents=`<div class="erdos-collection"><div class="erdos-heading"><span class="item-label">ERDŐS PROBLEMS</span><h3>Questions on my radar.</h3><p>Mathematical work listed in my X bio.</p></div><div class="problem-numbers">${['14','96','97','196','272','314(i)','944'].map(n=>`<span>#${n}</span>`).join('')}</div>${out('x','Follow the work on X ↗','erdos-link')}</div>`;
-    }else{contents=`<div class="collection-items">${items[active==='math'?'greens':active].map(card).join('')}</div>`;}
-    content.innerHTML=`<div class="collection-heading${active==='about'?' about-heading':''}"><div><span class="eyebrow">${active==='math'?'01 / QUESTIONS':active==='projects'?'02 / CONSTRUCTIONS':'03 / PLAY'}</span><h2>${titles[active][0]}<span class="heading-period">.</span></h2><p>${titles[active][1]}</p></div>${subnav}</div>${active==='math'?`<div role="tabpanel" id="math-results" aria-labelledby="tab-${mathGroup}" tabindex="0">${contents}</div>`:contents}${active==='math'&&mathGroup==='greens'?`<div class="collection-note">SEPTEMBER 2026 <span>Also exploring Green’s #15.</span>${out('x','Profile & updates ↗')}</div>`:''}`;
-    content.querySelectorAll('[data-math]').forEach(button=>button.addEventListener('click',()=>{mathGroup=button.dataset.math;render();document.getElementById('tab-'+mathGroup).focus({preventScroll:true});}));
-    bindArrows(content.querySelector('.math-tabs'));
-    const u=new URL(location.href);u.searchParams.set('tab',active);history.replaceState(null,'',u);
+  function renderMath(panel) {
+    const entries=(window.MathPortfolio||[]).filter(e=>e.group===group);
+    panel.innerHTML=`<div class="section-heading math-heading"><div><p class="eyebrow">01 / Mathematical work</p><h2>Look inside the argument.</h2></div><p>Constructions, counterexamples, and partial results. Open a problem to explore the mathematics behind it.</p></div><div class="math-toolbar"><div class="math-tabs" role="tablist" aria-label="Mathematics collections"><button id="math-erdos" role="tab" aria-selected="${group==='erdos'}" aria-controls="math-results" tabindex="${group==='erdos'?0:-1}" data-group="erdos">Erdős</button><button id="math-green" role="tab" aria-selected="${group==='green'}" aria-controls="math-results" tabindex="${group==='green'?0:-1}" data-group="green">Green’s</button></div><span>Result scope is stated for each manuscript.</span></div><div id="math-results" role="tabpanel" aria-labelledby="math-${group}">${entries.map((e,i)=>`<details class="math-entry" id="${e.id}" ${i===0?'open':''}><summary><span class="problem-index">${e.number}</span><div><h3>${escapeHTML(e.title)}</h3><p>${escapeHTML(e.subtitle)}</p></div><span class="result-type">${escapeHTML(e.type)}</span><span class="expand-icon" aria-hidden="true">+</span></summary><div class="math-expanded"><figure class="math-figure"><div class="figure-head"><span>${escapeHTML(e.visualTitle)}</span><span class="figure-no">FIG. ${String(i+1).padStart(2,'0')}</span></div><div class="math-controls">${window.MathControls?.[e.model]?.()||''}</div>${sculpture(e.model,e.visualTitle,'math-sculpture')}<output class="math-readout" aria-live="polite"></output><figcaption>${escapeHTML(e.caption)}</figcaption></figure><div class="math-story"><span class="eyebrow">The result</span><h4>${escapeHTML(e.headline)}</h4><p>${escapeHTML(e.result)}</p><div class="math-equation">${e.equation}</div><p>${escapeHTML(e.explanation)}</p><p class="scope-note">${escapeHTML(e.scope)}</p><div class="paper-credit">${escapeHTML(e.credit)}</div><div class="paper-links">${external('papers/'+e.paper,'Read the manuscript')}${e.formal?external('papers/'+e.formal,'Lean source'):''}${e.certificate?external('papers/'+e.certificate,'Finite-instance check'):''}</div></div></div></details>`).join('')}</div><p class="math-footnote">The manuscripts include their authorship and AI-assistance statements. Visuals illustrate the stated constructions; a finite illustration is not itself a proof of an asymptotic result.</p>${group==='erdos'?'<p class="math-footnote">Other work: #97 and #314(i). <a href="https://x.com/jen_w1n" target="_blank" rel="noopener noreferrer">Follow updates ↗</a></p>':''}`;
+    panel.querySelectorAll('[data-group]').forEach(b=>b.addEventListener('click',()=>{group=b.dataset.group;render();document.getElementById('math-'+group).focus({preventScroll:true});}));
+    panel.querySelectorAll('details').forEach(d=>d.addEventListener('toggle',()=>window.DotScenes?.refresh()));
+    bindTabKeys(panel.querySelector('.math-tabs'));
   }
-  function choose(section){active=section;render();}
-  function bindArrows(tablist){if(!tablist)return;tablist.addEventListener('keydown',e=>{const buttons=[...tablist.querySelectorAll('[role="tab"]')];let index=buttons.indexOf(document.activeElement);if(index<0)return;if(['ArrowRight','ArrowDown','ArrowLeft','ArrowUp','Home','End'].includes(e.key)){e.preventDefault();if(e.key==='Home')index=0;else if(e.key==='End')index=buttons.length-1;else index=(index+(['ArrowRight','ArrowDown'].includes(e.key)?1:-1)+buttons.length)%buttons.length;buttons[index].click();const id=buttons[index].id;document.getElementById(id)?.focus({preventScroll:true});}});}
-  document.querySelectorAll('[data-section]').forEach(button=>button.addEventListener('click',()=>choose(button.dataset.section)));
-  bindArrows(document.querySelector('.category-tabs'));
-  document.querySelector('.command-form').addEventListener('submit',event=>{
-    event.preventDefault();const input=document.getElementById('command-input');const raw=input.value.trim().toLowerCase();const command=raw.replace(/^cd\s+/, '').replace(/\/$/,'');input.value='';const response=document.querySelector('.command-response');
-    if(sections.some(([key])=>key===command)){choose(command);response.textContent='Opened ~/'+command+'/';}
-    else if(['greens','green','erdos','erdős'].includes(command)){mathGroup=command.startsWith('green')?'greens':'erdos';choose('math');response.textContent='Opened ~/math/'+mathGroup+'/';}
-    else if(command==='clear'){response.textContent='';}
-    else if(command==='whoami'||command==='about'){if(design==='12')choose('about');response.textContent='Jensen Kohlmeyer · Engineering and mathematics at Purdue.';}
-    else{response.textContent=(command==='help'?'Commands: ':'Try: ')+(design==='12'?'about · ':'')+'math · projects · games · greens · erdos · whoami · clear';}
-  });
+  function choose(next){active=next;render();}
+  document.querySelectorAll('[data-section]').forEach(b=>b.addEventListener('click',()=>choose(b.dataset.section)));
+  bindTabKeys(document.querySelector('.category-tabs'));
+  let paused=matchMedia('(prefers-reduced-motion: reduce)').matches || query.has('still');
+  const toggle=document.querySelector('.motion-toggle');
+  function setMotion(){document.documentElement.dataset.motion=paused?'paused':'running';toggle.setAttribute('aria-pressed',paused);toggle.textContent=paused?'Resume motion':'Pause motion';window.dispatchEvent(new CustomEvent('portfolio-motion',{detail:{paused}}));}
+  toggle.addEventListener('click',()=>{paused=!paused;setMotion();});matchMedia('(prefers-reduced-motion: reduce)').addEventListener('change', e=>{paused=e.matches;setMotion();});setMotion();
+  window.addEventListener('portfolio-ready',()=>window.DotScenes?.mount(document.getElementById('collection-panel')));
   render();
 })();

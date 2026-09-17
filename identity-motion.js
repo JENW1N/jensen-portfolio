@@ -23,7 +23,9 @@
   let initialized = false;
   let interactiveUntil = 0;
 
-  const reduced = () => still || preference.matches;
+  let paused = document.documentElement.dataset.motion === "paused";
+  window.addEventListener("portfolio-motion", event => { paused = event.detail.paused; intro = null; waves.length = 0; release(false); wake(); });
+  const reduced = () => paused;
   const clamp = value => Math.max(0, Math.min(1, value));
   const mix = (a, b, t) => a + (b - a) * t;
 
