@@ -17,7 +17,7 @@ The layouts adapt to mobile widths. Vertical touch scrolling remains available o
 ## Source map
 
 - `app.js`: content, navigation, expandable mathematics and controls.
-- `math-content.js`: fourteen manuscript summaries, scope, attribution and paper links.
+- `math-content.js`: fifteen manuscript summaries, scope, attribution and paper links.
 - `math-data.js`: exact finite-example inputs and certificate output.
 - `math-models.js`: mathematical diagrams and live calculations.
 - `project-models.js`: deterministic resistor, voxel, reference-derived robot arm, game ball, and wake geometry.
@@ -26,7 +26,7 @@ The layouts adapt to mobile widths. Vertical touch scrolling remains available o
 - `dot-waves.js`: shared object-space displacement field for GPU points, depth surfaces, and the Canvas fallback.
 - `dot-scenes.js`: surface picking, rendering, camera interaction, motion and lifecycle management.
 - `wordmark.js`, `identity-motion.js`: dotted name and interaction.
-- `papers/`: supplied manuscripts, E96 and E97 Lean sources, and reproducible finite-instance certificate.
+- `papers/`: supplied manuscripts, E96, E97 and E859 Lean sources, and reproducible finite-instance certificates.
 - `base.css`, `styles.css`: layout, color, type and responsive states.
 
 ## Project model fidelity
@@ -44,6 +44,8 @@ General results are attributed to the manuscripts. This portfolio does not imply
 The E96 example uses epsilon 10^-10, eight seeds and 256 subset rotations. `python3 papers/verify_erdos96.py` regenerates its data with exact rational arithmetic and certified square-root enclosures. The certificate establishes a finite 2,048-vertex strictly convex instance and 1,024 selected unit pairs using the manuscript's support lemma; it does not prove the asymptotic theorem. True-scale dots necessarily merge on screen; coordinate and angle lenses disclose their magnification.
 
 Erdős 97 follows the [joint 96/97 repository](https://github.com/Leeham06972452/erdos-96-97) at revision `0e98f5f9bdaf36007e3eb405cbefe2eda778a9b2`, with credit to Liam Kruer, Jensen Kohlmeyer, and Liam Price and the manuscript’s AI disclosure. The selector highlights a 3-subset and its four containing 4-subsets in the exact 70-vertex middle-levels incidence graph. This is a schematic ingredient, not a fabricated drawing of the final convex polygon. All 140 incidences and degree-four counts are checked; the repository’s successful Lean build was inspected, not independently replayed.
+
+Erdős 859 shows the exact finite mechanism of Proposition 2.3 for the prime set {2, 3, 5, 7}. Each of the sixteen vertices is a divisibility pattern, drawn as the graded subset lattice; a vertex is lit when the target is already a sum of distinct divisors of the product of its primes, and the exact density mass of the lit vertices is a lower bound for d(t). `python3 papers/verify_erdos859.py` regenerates every displayed value in exact rational arithmetic. It computes each d(t) twice by independent methods — a prime-power model and a full-period scan — and requires them to agree for t ≤ 12; it checks all 24 certificates against Proposition 2.3, and confirms the lit sets are upward closed as Lemma 2.2 requires. Twenty-four small targets illustrate one proposition and carry no information about the t → ∞ lower limit; δ is reproduced from the manuscript, not fitted to the data. The companion Lean file's SHA-256 was matched against the digest recorded in Section 6; it was not recompiled here.
 
 The small E944 graph illustrates punctured colorings and is explicitly **not** an edge-resilient witness. Green 47 concerns exact containment, Green 51 the one-half-density regime, and Green 40 radius two. Each entry records its own remaining scope limits.
 

@@ -34,7 +34,27 @@
  erdos14(s={}){const d=D.erdos14,n=Number(s.target||4),pts=[],ls=[];d.sums.slice(1).forEach(p=>{const x=-1.38+(p.n-1)/23*2.76;for(let j=0;j<Math.max(1,p.count);j++)pts.push(dot(x,-.5+j*.4,p.n===n?C[2]:p.count===0?dim:p.count===1?C[0]:C[1],p.count===0?1.7:4));if(p.n%4===0)ls.push({text:String(p.n),x,y:-.88,dy:0});});const row=d.sums[n];return{points:pts,labels:ls,flat:true,note:`n=${n}: ${row.pairs.length?row.pairs.map(p=>p.join('+')).join(' = '):'no representation'}. rₐ(${n})=${row.count}; Eₐ(24)=10. One stacked dot per representation; dim dots mark zero.`};},
  erdos196(s={}){const d=D.erdos196,level=Number(s.depth||4),count=1<<level,rev=i=>parseInt(i.toString(2).padStart(level,'0').split('').reverse().join(''),2);const points=[],ls=[];for(let i=0;i<count;i++){const val=rev(i),x=-1.35+i/(count-1)*2.7,y=-.8+val/(count-1)*1.6;points.push(dot(x,y,C[val%2],4));if(level<=3||i%2===0)ls.push({text:String(val),x,y,dy:-15});}return{points,labels:ls,flat:true,note:`Position along x; value along y. Binary residue order modulo ${count}: ${Array.from({length:count},(_,i)=>rev(i)).join(', ')}. This finite ingredient is not the full infinite permutation.`};},
  erdos272(s={}){const d=D.erdos272,a=Number(s.a||0),b=Number(s.b||1),A=d.family[a],B=d.family[b],intersection=A.filter(v=>B.includes(v)),points=[],ls=[];d.family.forEach((set,i)=>{const block=i<11?0:1,row=i%11;for(let n=1;n<=7;n++){const x=-1.45+block*1.65+(n-1)*.18,y=.95-row*.18;points.push(dot(x,y,set.includes(n)?(i===a?C[0]:i===b?C[2]:n===4?C[1]:'#91bfa0'):dim,(i===a||i===b)&&set.includes(n)?4:1.8));}});ls.push(...labels([['1 … 7',-.9,1.17],['1 … 7',.75,1.17]]));return{points,labels:ls,flat:true,note:`A={${A.join(',')}}; B={${B.join(',')}}; A∩B={${intersection.join(',')}}. All 22 sets contain 4. ${a===b?'The same set is selected twice; the pairwise condition applies only to distinct members.':'These distinct sets intersect in one or two elements.'}`};},
- erdos944(s={}){const d=D.erdos944,v=Number(s.vertex||0),g=graph(circle(13),d.edges.filter(e=>!e.includes(v)),Array.from({length:13},(_,i)=>String(i)));g.points.slice(0,13).forEach((p,i)=>{p.color=i===v?dim:C[d.punctures[v].colors[i]];p.size=i===v?2:5;});g.note=`Vertex ${v} removed; every remaining edge joins different colors under cᵥ(u)=((u−v) mod 13) mod 3. This small ingredient is not edge-resilient.`;return g;}
+ erdos944(s={}){const d=D.erdos944,v=Number(s.vertex||0),g=graph(circle(13),d.edges.filter(e=>!e.includes(v)),Array.from({length:13},(_,i)=>String(i)));g.points.slice(0,13).forEach((p,i)=>{p.color=i===v?dim:C[d.punctures[v].colors[i]];p.size=i===v?2:5;});g.note=`Vertex ${v} removed; every remaining edge joins different colors under cᵥ(u)=((u−v) mod 13) mod 3. This small ingredient is not edge-resilient.`;return g;},
+ erdos859(s={}){
+  const d=D.erdos859,max=d.maxTarget,t=Math.max(1,Math.min(max,Number(s.target)||13)),row=d.targets[t-1];
+  const q=([a,b])=>b===1?String(a):a+'/'+b,num=([a,b])=>a/b,ps='{'+d.primeSet.join(', ')+'}';
+  if(s.view==='densities'){
+   const pts=[],ls=[];
+   d.targets.forEach((r,i)=>{const x=-1.32+i/(max-1)*2.64,sel=r.t===t;pts.push(dot(x,-.95+num(r.density)*1.85,sel?C[2]:C[0],sel?6.5:4));pts.push(dot(x,-.95+num(r.bound)*1.85,sel?C[2]:C[1],sel?6:3.2));if(r.t===1||r.t%4===0)ls.push({text:String(r.t),x,y:-1.04,dy:0});});
+   ls.push(...labels([['1',-1.45,.9],['0',-1.45,-.95],['d(t)',-1.06,1.08]]));
+   return{points:pts,labels:ls,flat:true,note:`Exact rational values for t = 1…${max}. Gold: d(t). Teal: the Proposition 2.3 lower bound from P = ${ps}. At t = ${t}, ${q(row.bound)} ≤ d(${t}) = ${q(row.density)}. Both series are exact finite computations; twenty-four values carry no information about the t → ∞ lower limit.`};
+  }
+  const lit=new Set(row.lit),rank=i=>(i&1)+(i>>1&1)+(i>>2&1)+(i>>3&1),tier=[[],[],[],[],[]];
+  for(let i=0;i<16;i++)tier[rank(i)].push(i);
+  const verts=[];tier.forEach((ids,k)=>ids.forEach((id,j)=>{verts[id]=[(j-(ids.length-1)/2)*(k===2?.45:.54),-.9+k*.45];}));
+  const edges=[];
+  for(let i=0;i<16;i++)for(const b of[1,2,4,8])if(!(i&b))edges.push([i,i|b]);
+  const g=graph(verts,edges,d.subsets.map(x=>String(x.n)));
+  g.points.slice(0,16).forEach((p,i)=>{const on=lit.has(i),pick=i===row.example.subset;p.color=pick?C[2]:on?C[0]:dim;p.size=pick?7.5:on?5.8:2.2;});
+  const low=row.lit.filter(i=>!row.lit.some(j=>j!==i&&(j&i)===j)).map(i=>d.subsets[i].n).sort((a,b)=>a-b);
+  g.note=`t = ${t}. ${row.lit.length} of the 16 divisibility patterns on ${ps} already represent ${t} as a sum of distinct divisors. Their exact mass ${q(row.bound)} ≈ ${num(row.bound).toFixed(6)} is a lower bound for d(${t}) = ${q(row.density)} ≈ ${num(row.density).toFixed(6)}. Copper: n = ${row.example.n}, ${t} = ${row.example.summands.join(' + ')}. Rows are |T| = 0…4 and each edge adds one prime; by Lemma 2.2 the lit set is closed upward, so it is determined by its minimal patterns ${low.join(', ')}.`;
+  return g;
+ }
  };
  const select=(key,label,options)=>`<label>${label}<select data-control="${key}">${options.map(([v,t])=>`<option value="${v}">${t}</option>`).join('')}</select></label>`;
  const range=(key,label,min,max,value)=>`<label class="range-control">${label}<input data-control="${key}" type="range" min="${min}" max="${max}" value="${value}"></label>`;
@@ -49,6 +69,7 @@
  erdos108:()=>select('edge','Two-step path',D.erdos108.edges.map(([a,b],i)=>[i,[...D.erdos108.arcs[a],D.erdos108.arcs[b][1]].join(' → ')])),
  erdos10:()=>'',erdos18b:()=>range('target','Target',0,120,97),erdos354:()=>range('target','Target',0,100,97),erdos14:()=>range('target','Sum n',1,24,4),
  erdos196:()=>select('depth','Binary depth',[[4,'4 bits · 16 residues'],[3,'3 bits · 8 residues'],[2,'2 bits · 4 residues']]),
- erdos272:()=>select('a','Set A',nums(22))+select('b','Set B',[...nums(21,1),[0,'0']]),erdos944:()=>select('vertex','Remove vertex',nums(13))
+ erdos272:()=>select('a','Set A',nums(22))+select('b','Set B',[...nums(21,1),[0,'0']]),erdos944:()=>select('vertex','Remove vertex',nums(13)),
+ erdos859:()=>select('view','View',[['cube','Finite witness cube'],['densities','Exact densities d(t)']])+range('target','Target t',1,D.erdos859.maxTarget,13)
  };
 })();
