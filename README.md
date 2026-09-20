@@ -26,7 +26,7 @@ The layouts adapt to mobile widths. Vertical touch scrolling remains available o
 - `dot-waves.js`: shared object-space displacement field for GPU points, depth surfaces, and the Canvas fallback.
 - `dot-scenes.js`: surface picking, rendering, camera interaction, motion and lifecycle management.
 - `wordmark.js`, `identity-motion.js`: dotted name and interaction.
-- `papers/`: supplied manuscripts, E96, E97 and E859 Lean sources, and reproducible finite-instance certificates.
+- `papers/`: supplied manuscripts, the Lean sources for thirteen of the fifteen entries, and reproducible finite-instance certificates.
 - `base.css`, `styles.css`: layout, color, type and responsive states.
 
 ## Project model fidelity
@@ -40,6 +40,8 @@ Rocket Wake uses a low-poly simplification of the [game’s deployed jet-ski mes
 ## Mathematical fidelity
 
 General results are attributed to the manuscripts. This portfolio does not imply independent acceptance or a fresh replay of their Lean developments. Each visual states whether it is the construction, a finite ingredient, or a combinatorial schematic. Finite computations were checked independently against the supplied sources.
+
+Thirteen of the fifteen entries link their Lean source. Erdős 10 has no companion proof, and Green 40 has no source file. Each linked file was audited statically before being published: none contains a `sorry`, an added `axiom`, a `native_decide`, or an `unsafe` declaration, so nothing in them rests on native evaluation or an extra trust assumption. Each entry names the exact target its file proves, which is not always the headline problem — Erdős 272 proves the `szabo_strong` variant, Erdős 354 and Erdős 14 prove named parts, and Green 51 proves the `one_half` case. Several files are proof bodies rather than standalone modules: a validator supplies their imports and enclosing `Bounty` namespace, so they are the submitted source, not a file that compiles on its own. That audit is static. No file was recompiled for this portfolio, so it does not confirm that a proof elaborates or that its target matches the pinned statement; the per-entry scope notes say so.
 
 The E96 example uses epsilon 10^-10, eight seeds and 256 subset rotations. `python3 papers/verify_erdos96.py` regenerates its data with exact rational arithmetic and certified square-root enclosures. The certificate establishes a finite 2,048-vertex strictly convex instance and 1,024 selected unit pairs using the manuscript's support lemma; it does not prove the asymptotic theorem. True-scale dots necessarily merge on screen; coordinate and angle lenses disclose their magnification.
 
