@@ -54,6 +54,42 @@
   const low=row.lit.filter(i=>!row.lit.some(j=>j!==i&&(j&i)===j)).map(i=>d.subsets[i].n).sort((a,b)=>a-b);
   g.note=`t = ${t}. ${row.lit.length} of the 16 divisibility patterns on ${ps} already represent ${t} as a sum of distinct divisors. Their exact mass ${q(row.bound)} ≈ ${num(row.bound).toFixed(6)} is a lower bound for d(${t}) = ${q(row.density)} ≈ ${num(row.density).toFixed(6)}. Copper: n = ${row.example.n}, ${t} = ${row.example.summands.join(' + ')}. Rows are |T| = 0…4 and each edge adds one prime; by Lemma 2.2 the lit set is closed upward, so it is determined by its minimal patterns ${low.join(', ')}.`;
   return g;
+ },
+ erdos1062(s={}){
+  const d=D.erdos1062,max=d.maxN,n=Math.max(1,Math.min(max,Number(s.n)||270)),view=s.view||'grid';
+  const gridAt=x=>{let g=d.grids[0];for(const r of d.grids){if(r.s<=x)g=r;else break;}return g;};
+  const mesh=pts=>{const at=new Map(pts.map((p,i)=>[p[0]+':'+p[1],i])),e=[];pts.forEach(([a,b],i)=>{const r=at.get((a+1)+':'+b),u=at.get(a+':'+(b+1));if(r!==undefined)e.push([i,r]);if(u!==undefined)e.push([i,u]);});return e;};
+  if(view==='ratio'){
+   const lo=.64,hi=1,Y=r=>-1+(Math.min(hi,Math.max(lo,r))-lo)/(hi-lo)*1.95,c=Number(d.c.digits.slice(0,12)),pts=[],ls=[];
+   for(let x=-1.42;x<=1.42;x+=.04)pts.push(dot(x,Y(c),dim,.9));
+   d.f.forEach(([f,,loss],i)=>{const k=i+1,x=-1.4+(k-1)/(max-1)*2.8,sel=k===n;pts.push(dot(x,Y(f/k),sel?C[2]:loss?C[1]:C[0],sel?6.5:2.1));});
+   ls.push(...labels([['n = 1',-1.3,-1.14],[String(max),1.38,-1.14],['f(n)/n',0,1.12],['1',-1.58,Y(1)],['c = '+d.c.digits.slice(0,7),1.28,Y(c)-.16]]));
+   const [f,sum,loss]=d.f[n-1],brute=n<=d.bruteForceLimit;
+   return{points:pts,labels:ls,flat:true,note:`n = ${n}: f(${n}) = ${f}${loss?` = ${sum} − ${loss}`:''}. Over m ≤ n with (m, 6) = 1, Σ R(n/m) = ${sum}${loss?`, and the forced loss of Lemma 3.1 at m = 1 removes ${loss} because ${n} ∈ B`:', and no n/m lies in B, so nothing is lost'}. f(n)/n = ${(f/n).toFixed(6)} against c = ${d.c.digits.slice(0,10)}…; the trivial set (n/3, n] gives ⌈2n/3⌉ = ${Math.ceil(2*n/3)}. The value is pinned exactly by an upper bound summing exhaustive class maxima and a fork-free set of that size from the Section 4 construction${brute?`; brute force over all fork-free subsets of {1, …, ${n}} agrees, and one extremal set is {${d.fSets[n].join(', ')}}`:''}. Teal marks the n with a forced loss. ${max} values say nothing about the limit.`};
+  }
+  if(view==='loss'){
+   const row=d.pairs.find(p=>n>=p.lo&&n<p.hi),L=gridAt(row.s1),Rg=row.s2?gridAt(row.s2):null,lp=L.points,rp=Rg?Rg.points:[];
+   const gap=1.6,cols=(L.aMax+1)+(rp.length?Rg.aMax+gap:0),sx=Math.min(.5,3.9/cols),sy=Math.min(.42,1.75/Math.max(1,L.bMax)),x0=-(cols-1)*sx/2;
+   const lv=lp.map(([a,b])=>[x0+a*sx,(b-L.bMax/2)*sy]),rv=rp.map(([a,b])=>[x0+(L.aMax+gap+a)*sx,(b-L.bMax/2)*sy]);
+   const verts=[...lv,...rv],g=graph(verts,[...mesh(lp),...mesh(rp).map(([i,j])=>[i+lp.length,j+lp.length])],[]);
+   const lit=new Set([...row.left,...row.right.map(i=>i+lp.length)]),hot=new Set(row.forced?[...row.forced.left,...row.forced.right.map(i=>i+lp.length)]:[]);
+   g.points.slice(0,verts.length).forEach((p,i)=>{const on=lit.has(i),h=hot.has(i);p.color=h?C[2]:on?C[0]:dim;p.size=h?(on?7.5:4.2):on?5.4:2;});
+   g.labels=[];verts.forEach((v,i)=>{if(!lit.has(i)&&!hot.has(i))return;const src=i<lp.length?lp[i]:rp[i-lp.length];g.labels.push({text:String(i<lp.length?src[2]:5*src[2]),x:v[0],y:v[1],dy:src[0]%2?-13:22});});
+   g.labels.push(...labels([['S(n)',(lv[0][0]+lv[lv.length-1][0])/2,1.42],...(rp.length?[['5 · S(n/5)',(rv[0][0]+rv[rv.length-1][0])/2,1.42]]:[])]));
+   const t5=Math.floor(n/5);let j=0;while(4**(j+1)<=n)j++;
+   g.note=row.inB?`n = ${n} lies in B: 10·3^${row.forced.b} ≤ n < 12·3^${row.forced.b} and 4^${j} ≤ n < 5·4^${j-1}. Alone, S(${n}) holds R = ${row.RL} and 5·S(${t5}) holds R = ${row.RR}; together they hold only ${row.max} = ${row.RL} + ${row.RR} − 1 (exhaustive). Every largest fork-free subset of S(${n}) contains ${row.forced.values[0]} and ${row.forced.values[1]}, every largest fork-free subset of S(${t5}) contains ${row.forced.values[0]}, so 5·S(${t5}) needs ${row.forced.values[2]}; but ${row.forced.values[0]} divides both ${row.forced.values[1]} and ${row.forced.values[2]}. Copper: the three forced elements. ${row.leftFull?'The lit maximum keeps S(n) whole and drops one element on the right, as the construction assigns each loss to the upper layer 5m.':'The lit set is one maximum of the union.'}`
+    :`n = ${n} is not in B. S(${n}) holds R = ${row.RL}${rp.length?` and 5·S(${t5}) holds R = ${row.RR}; a fork-free subset of the union attains ${row.max} = ${row.RL} + ${row.RR}`:`; n/5 < 1, so the class 5·S(n/5) is empty and the union is S(n) itself`} (exhaustive), so nothing is lost between the classes m and 5m here${n<270?`. The first loss appears at n = 270`:`. The next B interval begins at 65,610`}.${rp.length?' Same (a, b) in the two blocks differ by the factor 5; edges double or triple.':''}`;
+   return g;
+  }
+  const g0=gridAt(n),pts=g0.points,sx=Math.min(.55,2.75/Math.max(1,g0.aMax)),sy=Math.min(.5,1.75/Math.max(1,g0.bMax));
+  const g=graph(pts.map(([a,b])=>[(a-g0.aMax/2)*sx,(b-g0.bMax/2)*sy]),mesh(pts),pts.map(p=>String(p[2])));
+  const lit=new Set(g0.chosen),corner=new Set(g0.corners);
+  g.points.slice(0,pts.length).forEach((p,i)=>{p.color=corner.has(i)?C[2]:lit.has(i)?C[0]:dim;p.size=corner.has(i)?7.5:lit.has(i)?5.4:2.2;});
+  g.labels.forEach(l=>{l.dy=22;});
+  g.labels.push(...labels([['2ᵃ across · 3ᵇ up',1.05,-1.27]]));
+  const odd=g0.aStar%2;
+  g.note=`n = ${n}: S(${n})${g0.s===n?'':` = S(${g0.s})`} has ${pts.length} points 2ᵃ3ᵇ. Its largest fork-free subset has R(${n}) = ⌊a*/2⌋ + b* + 1 + [a* odd]·δ = ${Math.floor(g0.aStar/2)} + ${g0.bStar} + 1 + ${odd?g0.delta:0} = ${g0.R} elements, equivalently 1 + ⌊log₄ n⌋ + ⌊log₃ n⌋ + 1_E(n) = 1 + ${Math.floor(g0.aStar/2)} + ${g0.bStar} + ${g0.inE}; exhaustive search agrees and finds ${g0.maxima} maximum configuration${g0.maxima===1?'':'s'}. Copper: the maximal elements, one in every ${odd?'odd':'even'} column a, at height ⌊log₃(n/2ᵃ)⌋. Each rectangle between consecutive corners holds its corner plus an antichain, so the deficits of Lemma 2.1 all vanish or equal ½.`;
+  return g;
  }
  };
  const select=(key,label,options)=>`<label>${label}<select data-control="${key}">${options.map(([v,t])=>`<option value="${v}">${t}</option>`).join('')}</select></label>`;
@@ -70,6 +106,7 @@
  erdos10:()=>'',erdos18b:()=>range('target','Target',0,120,97),erdos354:()=>range('target','Target',0,100,97),erdos14:()=>range('target','Sum n',1,24,4),
  erdos196:()=>select('depth','Binary depth',[[4,'4 bits · 16 residues'],[3,'3 bits · 8 residues'],[2,'2 bits · 4 residues']]),
  erdos272:()=>select('a','Set A',nums(22))+select('b','Set B',[...nums(21,1),[0,'0']]),erdos944:()=>select('vertex','Remove vertex',nums(13)),
- erdos859:()=>select('view','View',[['cube','Finite witness cube'],['densities','Exact densities d(t)']])+range('target','Target t',1,D.erdos859.maxTarget,13)
+ erdos859:()=>select('view','View',[['cube','Finite witness cube'],['densities','Exact densities d(t)']])+range('target','Target t',1,D.erdos859.maxTarget,13),
+ erdos1062:()=>select('view','View',[['grid','Two-prime grid S(n)'],['loss','Forced loss: S(n) ∪ 5·S(n/5)'],['ratio','Exact f(n)/n for n ≤ 324']])+range('n','n',1,D.erdos1062.maxN,270)
  };
 })();
