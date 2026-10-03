@@ -61,6 +61,33 @@
     },
     bala1: (state = {}) => residuePlot(state, false),
     bala2: (state = {}) => residuePlot(state, true),
+    eulerRabinowitsch(state = {}) {
+      const row = find(data.eulerRows.rows, 'n', state.row, 14), points = [];
+      const Y = n => .96 - 1.85 * (n - 1) / (data.eulerRows.maxN - 1);
+      const witness = row.form || row.firstComposite;
+      for (const r of data.eulerRows.rows) {
+        for (const entry of r.entries) {
+          const selected = r.n === row.n, highlight = selected && entry.k === witness?.k;
+          points.push(dot((entry.k - (r.n + 1) / 2) * 2.55 / data.eulerRows.maxN, Y(r.n),
+                          highlight ? copper : entry.prime ? gold : teal,
+                          highlight ? 5 : selected ? 3.1 : 1.8));
+        }
+      }
+      let note = `n = ${row.n}, pₙ = ${row.p}: a(${row.n}) = ${row.primeCount} of ${row.n} entries are prime. `;
+      if (row.form) {
+        const {A, B, C, k, value} = row.form;
+        note += `Copper marks k = ${k}: ${k}² − ${k} + ${row.p} = ${value} = ${A} × ${C}. The reduced-form certificate (A, b, C) = (${A}, ${B}, ${C}) has discriminant ${row.discriminant}; k = (b + 1)/2 lies in this row. ${row.squarefree ? 'This squarefree example’s certificate was found by finite search.' : 'This nonsquarefree example uses the paper’s elementary certificate construction.'} `;
+      } else if (witness) {
+        note += `Copper marks k = ${witness.k}: ${witness.value} = ${witness.divisor} × ${witness.cofactor}, a composite in this small row. `;
+      } else {
+        note += `Every entry is prime. This is one of the six complete rows {1, 2, 3, 5, 7, 13}; row 13 begins with p₁₃ = 41. `;
+      }
+      return {points, flat: true, labels: [
+        label(`row ${row.n}: pₙ = ${row.p}`, 0, 1.14),
+        label(`n = ${row.n}`, 1.45, Y(row.n)),
+        label('rows 1–24 · one dot per entry', 0, -1.12)
+      ], note: note + 'All 300 displayed entries are checked by a sieve and independent trial factorization. These finite rows illustrate the paper; the general squarefree Lean input remains an explicit hypothesis.'};
+    },
     saurasAltuzarra1(state = {}) {
       const row = find(data.sauras, 'p', state.prime, 7), points = [];
       connect(points, [-1.05, .62], [-.72, -.5]);
@@ -120,6 +147,9 @@
     ]),
     bala1: () => select('prime', 'Eligible prime p', primeOptions),
     bala2: () => select('prime', 'Eligible prime p', primeOptions),
+    eulerRabinowitsch: () => select('row', 'Row n',
+      [data.eulerRows.rows[13], ...data.eulerRows.rows.filter(row => row.n !== 14)]
+        .map(row => [row.n, `${row.n} · pₙ = ${row.p}`])),
     saurasAltuzarra1: () => select('prime', 'Prime p',
       data.sauras.map(row => [row.p, `${row.p} · q = ${row.q}`])),
     wilsonIntegrality: () => `<label class="range-control">Matrix size n<input data-control="size" type="range" min="1" max="${data.wilson.maxN}" value="38"></label>`,
