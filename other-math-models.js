@@ -61,6 +61,21 @@
     },
     bala1: (state = {}) => residuePlot(state, false),
     bala2: (state = {}) => residuePlot(state, true),
+    saurasAltuzarra1(state = {}) {
+      const row = find(data.sauras, 'p', state.prime, 7), points = [];
+      connect(points, [-1.05, .62], [-.72, -.5]);
+      connect(points, [1.05, .62], [.72, -.5]);
+      points.push(dot(-1.05, .62, gold, 6), dot(0, .62, gold, 6),
+                  dot(1.05, .62, gold, 6), dot(-.72, -.5, teal, 7),
+                  dot(.72, -.5, copper, 7));
+      return {points, flat: true, labels: [
+        label(`12 × ${row.p} × ${row.q}`, 0, 1.14),
+        label('12', -1.05, .35), label(`p = ${row.p}`, 0, .35),
+        label(`q = ${row.q}`, 1.05, .35), label('cancel p', 0, -.12),
+        label('12', -.72, -.78), label(String(row.q), .72, -.78),
+        label(`a(${row.p}) = 12 × ${row.q} = ${row.denominator}`, 0, -1.12)
+      ], note: `p = ${row.p}; q = ${row.q} is prime. B${2 * row.p} has reduced denominator 6 and numerator divisible by ${row.p}. Dividing by 2pq gives denominator ${row.rawDenominator} before reduction; canceling p leaves a(${row.p}) = ${row.denominator}. With B${2 * row.p} = pM/6, M ≡ ${row.mModQ} (mod ${row.q}) and gcd(M, 12) = 1, so neither 12 nor q cancels. The quotient a(${row.p})/12 = ${row.q} is prime. Exact rational calculation; a schematic of the denominator factors.`};
+    },
     wilsonIntegrality(state = {}) {
       const n = Math.max(1, Math.min(data.wilson.maxN, Number(state.size) || 38));
       const row = data.wilson.rows[n - 1], points = [], rows = data.wilson.rows;
@@ -105,6 +120,8 @@
     ]),
     bala1: () => select('prime', 'Eligible prime p', primeOptions),
     bala2: () => select('prime', 'Eligible prime p', primeOptions),
+    saurasAltuzarra1: () => select('prime', 'Prime p',
+      data.sauras.map(row => [row.p, `${row.p} · q = ${row.q}`])),
     wilsonIntegrality: () => `<label class="range-control">Matrix size n<input data-control="size" type="range" min="1" max="${data.wilson.maxN}" value="38"></label>`,
     bala4: () => select('product', 'Example n', [
       [15, '3 × 5 = 15'], [195, '3 × 5 × 13 = 195'], [39, '3 × 13 = 39'],

@@ -86,6 +86,23 @@
       paper: 'wilson-integrality-a060841.pdf',
       formal: 'Wilson_Integrality_Conjecture_A060841.lean',
       certificate: 'verify_other.py', model: 'wilsonIntegrality'
+    },
+    {
+      id: 'sauras-altuzarra-1', group: 'other', order: 5, number: 'S1',
+      title: 'Sauras Altuzarra I: an exact denominator',
+      subtitle: 'Lorenzo Sauras Altuzarra · OEIS A046969 · Bernoulli numbers',
+      type: 'Exact denominator',
+      visualTitle: 'Cancel p; retain 12 and 2p − 1',
+      caption: 'Gold nodes show the factors of the unreduced denominator 12pq, where q = 2p − 1. The numerator cancels p. The teal factor 12 and copper prime q survive, giving the exact reduced denominator 12q. Select one of the manuscript’s first five qualifying primes. Positions describe the reduction steps without a numerical scale.',
+      headline: 'The prime quotient is exactly 2p − 1.',
+      result: 'For n ≥ 1, let a(n) be the positive reduced denominator of B₂ₙ / (2n(2n − 1)), where Bₘ is the mth Bernoulli number. These are the denominators of coefficients in Stirling’s expansion for log Γ. For every prime p > 3 for which 2p − 1 is also prime, the manuscript proves a(p) = 12(2p − 1). This gives the exact value of the prime quotient in Sauras Altuzarra’s Conjecture I.',
+      equation: 'a(n) = den(B<sub>2n</sub> / (2n(2n − 1)))<br>p &gt; 3, p and 2p − 1 prime &nbsp; ⇒ &nbsp; a(p)/12 = 2p − 1',
+      explanation: 'The von Staudt–Clausen theorem gives B₂ₚ = N/6. A power sum modulo p² proves that p divides N, so write N = pM. A second congruence, obtained directly from the Bernoulli recurrence at q = 2p − 1, gives M ≡ 1 modulo q. Together with coprimality to 12, this shows that B₂ₚ / (2pq) = M/(12q) is already reduced. Source: Theorem 1.1 and Sections 2–5.',
+      scope: 'The supplied Lean file imports only Mathlib and proves SaurasAltuzarraConjectureI.exact_denominator and SaurasAltuzarraConjectureI.conjecture1. The manuscript reports verification with Lean 4.33.1, comparison with the pinned OeisA46969.conjecture1 type, and only propext, Classical.choice, and Quot.sound as axiom dependencies. This portfolio independently checks the five displayed examples using two exact Bernoulli calculations, without replaying the Lean compilation. The result assumes p > 3 and both primality hypotheses, and makes no claim that infinitely many such primes exist.',
+      credit: 'Jensen Kohlmeyer and Liam Kruer. The manuscript credits OpenAI Codex assistance with mathematical development, Lean formalization, and manuscript preparation.',
+      paper: 'sauras-altuzarra-conjecture-i.pdf',
+      formal: 'SaurasAltuzarraConjectureI.lean',
+      certificate: 'verify_other.py', model: 'saurasAltuzarra1'
     }
   );
 })();

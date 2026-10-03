@@ -3,11 +3,12 @@
 Run `python3 papers/verify_other.py` from the portfolio checkout. This verifies
 examples, not the general theorems or Lean developments. Only Python's standard
 library is required. Central binomial coefficients are evaluated independently
-by math.comb and their exact adjacent-coefficient recurrence.
+by math.comb and their exact adjacent-coefficient recurrence. Bernoulli numbers
+are cross-checked by their recurrence and a Stirling-number sum.
 """
 import json
 from fractions import Fraction
-from math import comb, factorial, lcm, prod
+from math import comb, factorial, gcd, lcm, prod
 from pathlib import Path
 
 
@@ -113,6 +114,54 @@ def wilson_examples():
                 reciprocalWeight=[reciprocal_weight.numerator, reciprocal_weight.denominator])
 
 
+def bernoulli_numbers(end):
+    """Exact recurrence, using B_1 = -1/2 as in the manuscript."""
+    values = [Fraction(1)]
+    for n in range(1, end + 1):
+        values.append(-sum((comb(n + 1, k) * values[k] for k in range(n)),
+                           Fraction(0)) / (n + 1))
+    return values
+
+
+def bernoulli_via_stirling(end):
+    """Independent formula B_n = sum (-1)^k k! S(n,k)/(k+1)."""
+    stirling, values = [1], [Fraction(1)]
+    for n in range(1, end + 1):
+        stirling = [0] + [k * (stirling[k] if k < len(stirling) else 0)
+                          + stirling[k - 1] for k in range(1, n + 1)]
+        values.append(sum((Fraction((-1) ** k * factorial(k) * stirling[k], k + 1)
+                           for k in range(1, n + 1)), Fraction(0)))
+    return values
+
+
+def sauras_examples():
+    primes = (7, 19, 31, 37, 79)
+    # These are precisely the manuscript's first five qualifying primes.
+    assert [p for p in range(5, 80)
+            if factorization(p) == [[p, 1]]
+            and factorization(2 * p - 1) == [[2 * p - 1, 1]]] == list(primes)
+    bernoulli = bernoulli_numbers(2 * max(primes))
+    assert bernoulli == bernoulli_via_stirling(2 * max(primes))
+    assert bernoulli[1] == Fraction(-1, 2) and bernoulli[2] == Fraction(1, 6)
+    rows = []
+    for p in primes:
+        q, value = 2 * p - 1, bernoulli[2 * p]
+        numerator = value.numerator
+        assert p > 3 and value.denominator == 6 and numerator % 6 == 1
+        assert numerator % p == 0
+        m = numerator // p
+        coefficient = value / (2 * p * q)
+        assert m % q == 1 and gcd(abs(m), 12 * q) == 1
+        assert coefficient == Fraction(m, 12 * q)
+        assert coefficient.denominator == 12 * q
+        assert coefficient.denominator // 12 == q
+        rows.append(dict(p=p, q=q, bernoulliNumerator=str(numerator),
+                         bernoulliDenominator=value.denominator, m=str(m),
+                         rawDenominator=12 * p * q,
+                         denominator=coefficient.denominator, mModQ=m % q))
+    return rows
+
+
 def certificate():
     ordowski = []
     for n in (9, 25, 27, 45, 75, 81, 125, 225, 343):
@@ -164,7 +213,8 @@ def certificate():
                              divisor=divisor, remainder=total % divisor,
                              nSquaredRemainder=total % (n ** 2),
                              squarefree=squarefree))
-    return dict(ordowski=ordowski, bala=bala, products=products, wilson=wilson_examples())
+    return dict(ordowski=ordowski, bala=bala, products=products,
+                wilson=wilson_examples(), sauras=sauras_examples())
 
 
 if __name__ == '__main__':
@@ -177,4 +227,5 @@ if __name__ == '__main__':
         'window.OtherMathData=' + encoded + ';\n', encoding='utf-8')
     print('Verified 9 Ordowski witnesses, 8 prime examples for Bala 1 and 2, '
           '12 squarefree-product or odd-multiple examples for Bala 4, '
-          'and 160 exact Wilson classifications/valuations (12 also by matrix elimination).')
+          '160 exact Wilson classifications/valuations (12 also by matrix elimination), '
+          'and 5 Sauras Altuzarra denominators (Bernoulli numbers checked two ways).')

@@ -10,3 +10,4 @@
 
 /* Keep all three mathematics collections within narrow phone widths. */
 @media(max-width:720px){.math-tabs{max-width:100%}.math-tabs button{padding:10px 18px}.math-controls label{width:100%;min-width:0}.math-controls select{min-width:0;flex:1}}
+.math-story .scope-note{overflow-wrap:anywhere}
