@@ -6,7 +6,7 @@ A static portfolio with a dotted identity, interactive point-cloud project sculp
 
 Run `python3 -m http.server 8766` in this directory. Open `http://localhost:8766`.
 
-Navigation preserves `?tab=about`, `?tab=math`, `?tab=projects`, and `?tab=games`. Mathematics also accepts `&group=green` or `&group=erdos`. Add `&still=1` for an initially paused preview.
+Navigation preserves `?tab=about`, `?tab=math`, `?tab=projects`, and `?tab=games`. Mathematics also accepts `&group=green`, `&group=erdos`, or `&group=other`. Add `&still=1` for an initially paused preview.
 
 ## Interaction
 
@@ -18,6 +18,8 @@ The layouts adapt to mobile widths. Vertical touch scrolling remains available o
 
 - `app.js`: content, navigation, expandable mathematics and controls.
 - `math-content.js`: sixteen manuscript summaries, scope, attribution and paper links.
+- `other-math-content.js`: five additional problem entries: Ordowski 2, Peter Bala 1, 2 and 4, and Wilson’s integrality conjecture. Bala 1 and 2 share their manuscript and Lean source.
+- `other-math-data.js`, `other-math-models.js`: exact finite examples and interactive dotted diagrams for the Other collection.
 - `math-data.js`: exact finite-example inputs and certificate output.
 - `math-models.js`: mathematical diagrams and live calculations.
 - `project-models.js`: deterministic resistor, voxel, reference-derived robot arm, game ball, and wake geometry.
@@ -26,7 +28,7 @@ The layouts adapt to mobile widths. Vertical touch scrolling remains available o
 - `dot-waves.js`: shared object-space displacement field for GPU points, depth surfaces, and the Canvas fallback.
 - `dot-scenes.js`: surface picking, rendering, camera interaction, motion and lifecycle management.
 - `wordmark.js`, `identity-motion.js`: dotted name and interaction.
-- `papers/`: supplied manuscripts, the Lean sources for fifteen of the sixteen entries, and reproducible finite-instance certificates.
+- `papers/`: supplied manuscripts, the Lean sources for twenty of the twenty-one entries, and reproducible finite-instance certificates.
 - `base.css`, `styles.css`: layout, color, type and responsive states.
 
 ## Project model fidelity
@@ -41,7 +43,7 @@ Rocket Wake uses a low-poly simplification of the [game’s deployed jet-ski mes
 
 General results are attributed to the manuscripts. This portfolio does not imply independent acceptance or a fresh replay of their Lean developments. Each visual states whether it is the construction, a finite ingredient, or a combinatorial schematic. Finite computations were checked independently against the supplied sources.
 
-Fifteen of the sixteen entries link their Lean source; only Erdős 10, which has no companion proof, does not. Each linked file was audited statically before being published: none contains a `sorry`, an added `axiom`, a `native_decide`, or an `unsafe` declaration, so nothing in them rests on native evaluation or an extra trust assumption. Each entry names the exact target its file proves, which is not always the headline problem — Erdős 272 proves the `szabo_strong` variant, Erdős 354, Erdős 14 and Erdős 1062 prove named parts, Green 51 proves the `one_half` case, and Green 40 proves `f_two_eq_one`, the radius-two case. Several files are proof bodies rather than standalone modules: a validator supplies their imports and enclosing `Bounty` namespace, so they are the submitted source, not a file that compiles on its own. That audit is static. No file was recompiled for this portfolio, so it does not confirm that a proof elaborates or that its target matches the pinned statement; the per-entry scope notes say so.
+Twenty of the twenty-one entries link their Lean source; only Erdős 10, which has no companion proof, does not. Each linked file was audited statically before being published: none contains a `sorry`, an added `axiom`, a `native_decide`, or an `unsafe` declaration, so nothing in them rests on native evaluation or an extra trust assumption. Each entry names the exact target its file proves, which is not always the headline problem — Erdős 272 proves the `szabo_strong` variant, Erdős 354, Erdős 14 and Erdős 1062 prove named parts, Green 51 proves the `one_half` case, and Green 40 proves `f_two_eq_one`, the radius-two case. Several files are proof bodies rather than standalone modules: a validator supplies their imports and enclosing `Bounty` namespace, so they are the submitted source, not a file that compiles on its own. That audit is static. No file was recompiled for this portfolio, so it does not confirm that a proof elaborates or that its target matches the pinned statement; the per-entry scope notes say so.
 
 The E96 example uses epsilon 10^-10, eight seeds and 256 subset rotations. `python3 papers/verify_erdos96.py` regenerates its data with exact rational arithmetic and certified square-root enclosures. The certificate establishes a finite 2,048-vertex strictly convex instance and 1,024 selected unit pairs using the manuscript's support lemma; it does not prove the asymptotic theorem. True-scale dots necessarily merge on screen; coordinate and angle lenses disclose their magnification.
 
@@ -53,8 +55,14 @@ Erdős 1062 shows the two-prime grid S(n) = {2ᵃ3ᵇ ≤ n} behind the exact fo
 
 The small E944 graph illustrates punctured colorings and is explicitly **not** an edge-resilient witness. Green 47 concerns exact containment, Green 51 the one-half-density regime, and Green 40 radius two. Each entry records its own remaining scope limits.
 
+The Other collection contains a negative answer to Ordowski’s second question (OEIS A051903), proofs of Peter Bala’s conjectures 1, 2 and 4 (OEIS A079727), and Wilson’s exact integrality classification (OEIS A060841), with authorship credited to Jensen Kohlmeyer and Liam Kruer and the manuscripts’ Codex assistance disclosed. The four supplied PDFs and four Lean files are copied unchanged. The Ordowski Lean file proves the nonexistence result; its explicit witness and even-solution classification are paper results. Bala 1 and 2 share one PDF and Lean file, with separate exact targets. Bala 4 also includes the stronger odd-multiple theorem; repeated factors or extra primes guarantee each eligible p², without asserting n² divisibility.
+
+`python3 papers/verify_other.py` regenerates `other-math-data.js` and `papers/other-certificate.json`, checking each central binomial coefficient both by `math.comb` and an exact adjacent-coefficient recurrence. It verifies nine explicit Ordowski obstructions, eight eligible-prime examples of both Bala supercongruences and their vanishing tails, and twelve squarefree-product or odd-multiple examples. The dots and live readouts use these exact values. Ordowski’s dots count the two integers; the Bala 1/2 plots have linear axes and use exact residues; Bala 4 is a schematic of the coprime-divisibility steps. Wilson’s plot shows the exact 2-adic valuations and reduced denominators through n = 160, with its fixed-prime bound shown from n = 120. The verifier cross-checks valuations via the prime-product formula, validates the twelve-prime weighted sum, and compares the first twelve reciprocal determinants with exact elimination on the original rational matrices. These finite checks do not recompile Lean or establish the general theorems.
+
 ## Static hosting
 
-Run `python3 prepare-static.py` to copy the public files into `dist/`. `.openai/hosting.json` binds the existing private Sites preview. Keep the static output matched to the root source when publishing.
+The public site at `jenwin.io` is hosted through Replit. Pull the latest GitHub source into that deployment to publish an update. The saved Sites binding below belongs to an earlier preview.
+
+Run `python3 prepare-static.py` to copy the public files into `dist/` when serving that directory. `.openai/hosting.json` retains the earlier Sites preview configuration. Keep the static output matched to the root source when publishing.
 
 Google Fonts provides Space Grotesk and IBM Plex Mono, with system fallbacks.

@@ -1,0 +1,180 @@
+"""Reproduce the exact finite illustrations in the Other mathematics collection.
+
+Run `python3 papers/verify_other.py` from the portfolio checkout. This verifies
+examples, not the general theorems or Lean developments. Only Python's standard
+library is required. Central binomial coefficients are evaluated independently
+by math.comb and their exact adjacent-coefficient recurrence.
+"""
+import json
+from fractions import Fraction
+from math import comb, factorial, lcm, prod
+from pathlib import Path
+
+
+def factorization(n):
+    factors = []
+    p = 2
+    while p * p <= n:
+        e = 0
+        while n % p == 0:
+            n //= p
+            e += 1
+        if e:
+            factors.append([p, e])
+        p += 1
+    if n > 1:
+        factors.append([n, 1])
+    return factors
+
+
+def eligible(p):
+    return factorization(p) == [[p, 1]] and p % 7 in (3, 5, 6)
+
+
+def carmichael(factors):
+    return lcm(*(2 ** (e - 2) if p == 2 and e >= 3
+                 else (p - 1) * p ** (e - 1) for p, e in factors))
+
+
+def cubic_terms(end):
+    coefficient = 1
+    terms = []
+    for k in range(end + 1):
+        if k:
+            numerator = coefficient * 2 * (2 * k - 1)
+            assert numerator % k == 0
+            coefficient = numerator // k
+        assert coefficient == comb(2 * k, k)
+        terms.append(coefficient ** 3)
+    return terms
+
+
+def totient(n):
+    return prod(p ** (e - 1) * (p - 1) for p, e in factorization(n))
+
+
+def valuation(n, p):
+    assert n > 0
+    e = 0
+    while n % p == 0:
+        n //= p
+        e += 1
+    return e
+
+
+def rational_determinant(matrix):
+    """Exact elimination on the original reciprocal-LCM matrix."""
+    rows = [row[:] for row in matrix]
+    det = Fraction(1)
+    for k in range(len(rows)):
+        pivot = next(i for i in range(k, len(rows)) if rows[i][k])
+        if pivot != k:
+            rows[k], rows[pivot] = rows[pivot], rows[k]
+            det = -det
+        value = rows[k][k]
+        det *= value
+        for i in range(k + 1, len(rows)):
+            scale = rows[i][k] / value
+            for j in range(k + 1, len(rows)):
+                rows[i][j] -= scale * rows[k][j]
+            rows[i][k] = Fraction(0)
+    return det
+
+
+def wilson_examples():
+    rows, phi_product = [], 1
+    fixed = (3, 5, 7, 11, 13, 17, 19, 23, 29, 31, 37, 41)
+    weights = [valuation(p - 1, 2) for p in fixed]
+    reciprocal_weight = sum((Fraction(e, p) for p, e in zip(fixed, weights)), Fraction(0))
+    assert sum(weights) == 21 and reciprocal_weight > Fraction(5, 3)
+    assert sum(600 * e // p for p, e in zip(fixed, weights)) == 1004
+    for n in range(1, 161):
+        phi_product *= totient(n)
+        ratio = Fraction(factorial(n) ** 2, phi_product)
+        e2 = valuation(ratio.numerator, 2) - valuation(ratio.denominator, 2)
+        primes = [p for p in range(2, n + 1) if factorization(p) == [[p, 1]]]
+        # An independent expression from the prime-product formula.
+        via_primes = (valuation(factorial(n), 2) + n // 2
+                      - sum(valuation(p - 1, 2) * (n // p) for p in primes))
+        assert e2 == via_primes
+        expected = n <= 34 or n in (36, 38)
+        assert (ratio.denominator == 1) == expected
+        if n >= 39:
+            assert e2 < 0
+        if n >= 120:
+            assert e2 < 20 - Fraction(n, 6)
+        if n <= 12:
+            matrix = [[Fraction(1, lcm(i, j)) for j in range(1, n + 1)]
+                      for i in range(1, n + 1)]
+            assert 1 / rational_determinant(matrix) == ratio
+        rows.append(dict(n=n, valuation=e2, denominator=str(ratio.denominator),
+                         integral=ratio.denominator == 1))
+    return dict(maxN=160, rows=rows, fixedPrimes=list(fixed), weights=weights,
+                reciprocalWeight=[reciprocal_weight.numerator, reciprocal_weight.denominator])
+
+
+def certificate():
+    ordowski = []
+    for n in (9, 25, 27, 45, 75, 81, 125, 225, 343):
+        factors = factorization(n)
+        e = max(e for _, e in factors)
+        p = next(p for p, power in factors if power == e)
+        base, modulus, obstruction = 1 + p, p ** e, p ** (e - 1)
+        left, right = pow(base, n, modulus), pow(base, e, modulus)
+        lam = carmichael(factors)
+        assert n % 2 == 1 and e > 1 and obstruction > e
+        assert (n - e) % lam != 0 and left != right
+        assert pow(base, n, n) != pow(base, e, n)
+        ordowski.append(dict(n=n, factors=factors, e=e, p=p, base=base,
+                             modulus=modulus, obstruction=obstruction,
+                             carmichael=lam, left=left, right=right))
+
+    bala = []
+    for p in (3, 5, 13, 17, 19, 31, 41, 47):
+        assert eligible(p)
+        modulus = p ** 3
+        terms = cubic_terms(p ** 2)
+        residues, partial, total = [], [], 0
+        for term in terms:
+            residues.append(term % modulus)
+            total += term
+            partial.append(total % modulus)
+        tail = p * (p - 1)
+        assert partial[p ** 2] == (8 + p ** 2) % modulus
+        assert partial[p ** 2 - 1] == partial[tail] == p ** 2
+        assert all(term == 0 for term in residues[tail:p ** 2])
+        assert all(value == p ** 2 for value in partial[tail:p ** 2])
+        assert sum(terms[:(p - 1) // 2 + 1]) % (p ** 2) == 0
+        bala.append(dict(p=p, modulus=modulus, tail=tail,
+                         terms=residues, partial=partial))
+
+    products = []
+    for n in (15, 195, 39, 65, 3, 5, 13, 1, 21, 9, 25, 105):
+        factors = factorization(n)
+        primes = [p for p, _ in factors if eligible(p)]
+        squarefree = all(e == 1 and eligible(p) for p, e in factors)
+        divisor, index = prod(p ** 2 for p in primes), (n - 1) // 2
+        total = sum(cubic_terms(index))
+        assert n > 0 and n % 2 == 1 and total % divisor == 0
+        for p in primes:
+            assert total % (p ** 2) == 0
+        if squarefree:
+            assert divisor == n ** 2 and total % (n ** 2) == 0
+        products.append(dict(n=n, factors=factors, primes=primes, index=index,
+                             divisor=divisor, remainder=total % divisor,
+                             nSquaredRemainder=total % (n ** 2),
+                             squarefree=squarefree))
+    return dict(ordowski=ordowski, bala=bala, products=products, wilson=wilson_examples())
+
+
+if __name__ == '__main__':
+    data = certificate()
+    papers = Path(__file__).resolve().parent
+    encoded = json.dumps(data, separators=(',', ':'))
+    (papers / 'other-certificate.json').write_text(encoded + '\n', encoding='utf-8')
+    (papers.parent / 'other-math-data.js').write_text(
+        '// Generated by papers/verify_other.py; exact finite examples only.\n'
+        'window.OtherMathData=' + encoded + ';\n', encoding='utf-8')
+    print('Verified 9 Ordowski witnesses, 8 prime examples for Bala 1 and 2, '
+          '12 squarefree-product or odd-multiple examples for Bala 4, '
+          'and 160 exact Wilson classifications/valuations (12 also by matrix elimination).')
