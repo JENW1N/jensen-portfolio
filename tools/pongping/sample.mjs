@@ -10,7 +10,7 @@ import ball from './assets/ball.js';
 
 const revision = '741d1decda66e4f9d667f0522d840df6bb939f22';
 const factories = { table, net, paddle, ball };
-const spacing = { table: .025, net: .009, paddle: .0031, ball: .0013 };
+const spacing = { table: .025, net: .009, paddle: .0105, ball: .0013 };
 const precision = 10000;
 const pack = v => Math.round(v * precision);
 const vector = new THREE.Vector3();

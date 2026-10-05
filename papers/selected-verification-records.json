@@ -1,0 +1,31 @@
+{
+  "inspectedAt": "2026-10-05",
+  "method": "Public result and proof pages inspected in the browser; local source digests computed separately. No Lean compilation performed for this portfolio.",
+  "results": [
+    {
+      "id": "erdos-108",
+      "resultURL": "https://conjectures.io/results/8c083793-9c3c-4960-8a23-869e54fcb584",
+      "recognitionURL": "https://www.erdosproblems.com/forum/thread/108/proof-claims",
+      "hostedProofSHA256": "a0b65a62937486813884b5bbc9fb36a2bb6da42850a898126eddaecd5aaa0fa2",
+      "localFile": "Erdos108.lean",
+      "localProofSHA256": "a0b65a62937486813884b5bbc9fb36a2bb6da42850a898126eddaecd5aaa0fa2",
+      "hostedCertifiedAt": "2026-09-17",
+      "hostedLeanStatus": "passed",
+      "hostedReviewStatus": "approved",
+      "secondKernel": "not run"
+    },
+    {
+      "id": "erdos-96",
+      "resultURL": "https://conjectures.io/results/7ffd1c09-2912-4c4c-a7ff-a4faa263f517",
+      "recognitionURL": "https://www.erdosproblems.com/forum/thread/97/proof-claims",
+      "hostedProofSHA256": "d445f7ec23d57a36ea4402c11eb8cc65fd6fd18ca1d6192e17f41cc359ea308c",
+      "localFile": "Erdos96Submission.lean",
+      "localProofSHA256": "9c96cb73d3ed2df64633fd1f75d19a711228ba775d5cc57e7d589c89f6cea3c8",
+      "hostedCertifiedAt": "2026-09-14",
+      "hostedLeanStatus": "passed",
+      "hostedReviewStatus": "approved",
+      "secondKernel": "not run",
+      "note": "The local supplied archive differs from the hosted verified version. The visible Verified Lean source link goes directly to the hosted source."
+    }
+  ]
+}

@@ -14,16 +14,16 @@
       const model=asset.models[name],offset=positions.length/3,cells=new Set();
       for(let i=0;i<model.points.length;i+=7){
         const v=model.points.slice(i,i+7),p=v.slice(0,3).map(n=>n/asset.precision),n=v.slice(3,6).map(n=>n/asset.precision);
-        // Fine source sampling is for oversized display poses. A real court needs
-        // fewer paddle/ball dots, preserving both rubber faces and colour bands.
+        // Paddle faces already share a coarse Cartesian lattice: leave its
+        // regular dot matrix intact rather than merging samples into cells.
         const white=asset.colors[v[6]]==='#f2f2ee';
-        const spacing=body?(name==='ball'?.004:.007):narrow&&!white?(name==='table'?.05:.027):0;
+        const spacing=body?(name==='ball'?.004:0):narrow&&!white?(name==='table'?.05:.027):0;
         if(spacing){const cell=p.map(x=>Math.round(x/spacing)).join(',')+':'+v[6]+':'+n.map(x=>Math.round(x)).join(',');if(cells.has(cell))continue;cells.add(cell);}
         let color=palette[asset.colors[v[6]]]||'#e5edab';
         if(body===2&&['#c8202b','#8c1f26'].includes(asset.colors[v[6]]))color='#f3edcf';
         if(theme==='plain'&&['#ff7159','#d95846'].includes(color))color='#d2b582';
         points.push({x:p[0]+at[0],y:p[1]+at[1],z:p[2]+at[2],nx:n[0],ny:n[1],nz:n[2],
-          color,size:!body&&white?1.0:name==='table'?(narrow?.67:.56):name==='net'?.52:.68,opacity:1,shell:n.some(x=>x!==0),objectPart:body});
+          color,size:!body&&white?1.0:name==='table'?(narrow?.67:.56):name==='net'?.52:name==='paddle'?.48:.68,opacity:1,shell:n.some(x=>x!==0),objectPart:body});
       }
       for(let i=0;i<model.positions.length;i+=3){positions.push(...model.positions.slice(i,i+3).map((n,k)=>n/asset.precision+at[k]));objectParts.push(body);}
       indices.push(...model.indices.map(i=>i+offset));

@@ -57,10 +57,18 @@
   },
   "simulationFPS": 120,
   "physicsSubstep": "at most 1/600 s",
-  "legalReturns": 43,
-  "durationSeconds": 25.55,
-  "winner": 1,
-  "reason": "NET",
-  "validation": "Both CPUs use Bot; returns alternate and follow the correct-side bounce; Match accepts every return.",
-  "loop": "After the point, a short dissolve resets the recorded frame. Hover time freezes every part of the replay."
+  "sourceRallyLegalReturns": 43,
+  "loopLegalReturns": 20,
+  "durationSeconds": 11.333333333333334,
+  "sourceFrameRange": [
+    2714.228346456693,
+    4074.3146853146854
+  ],
+  "maxDisplayPositionCorrectionMeters": [
+    0.07733550440182355,
+    0.010312982359789028,
+    0.08853202810282845
+  ],
+  "validation": "Original Match accepts every return. Contacts alternate and follow the receiver-side bounce, including across the loop boundary.",
+  "loop": "Same-direction net crossings matched with a post-stroke Hermite position correction and periodic orientation. Endpoints and sampled velocities match exactly. No fade, point reset or missing frames. Hover freezes the shared clock."
 }

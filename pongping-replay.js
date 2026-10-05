@@ -3,8 +3,9 @@
   'use strict';
   const recording=window.PongPingReplayData;
   const count=recording.frames.length/recording.stride;
-  const clipDuration=(count-1)/recording.fps;
-  const duration=clipDuration+recording.tailFrames/recording.fps;
+  const loopFrames=count-1;
+  const duration=loopFrames/recording.fps;
+  const wrap=(n,period)=>((n%period)+period)%period;
   const sessions=new Map();let players=[];
   const paused=()=>document.documentElement.dataset.motion==='paused';
   class ReplayClock{
@@ -15,7 +16,7 @@
   // Kept small and independent so freeze/resume can be tested without a browser.
   window.PongPingReplayClock=ReplayClock;
   function pose(time){
-    const f=Math.min(count-1,Math.max(0,time*recording.fps)),a=Math.floor(f),b=Math.min(count-1,a+1),t=f-a;
+    const f=wrap(time,duration)*recording.fps,a=Math.floor(f),b=Math.min(count-1,a+1),t=f-a;
     const p=recording.frames,values=Array.from({length:21},(_,i)=>{
       let v=p[b*21+i];
       if(i%7>=3){let dot=0;for(let k=3;k<7;k++)dot+=p[a*21+Math.floor(i/7)*7+k]*p[b*21+Math.floor(i/7)*7+k];if(dot<0)v=-v;}
@@ -40,9 +41,7 @@
       this.data=window.PongPingModel(el.dataset.replay,this.narrow);
       this.clock=sessions.get(el.dataset.replayKey)||new ReplayClock(.28);sessions.set(el.dataset.replayKey,this.clock);
       this.hover=false;this.pinned=false;this.manualPause=false;this.visible=false;this.frame=0;this.life=new AbortController();
-      this.button=el.querySelector('.rally-toggle');
-      this.labels={time:el.querySelector('[data-rally-time]'),status:el.querySelector('[data-rally-status]'),
-        count:el.querySelector('[data-rally-count]'),shot:el.querySelector('[data-rally-shot]'),instruction:el.querySelector('[data-rally-instruction]'),icon:el.querySelector('[data-play-icon]')};
+      this.button=el.querySelector('.rally-surface');
       this.initRenderer();
       this.resizeObserver=new ResizeObserver(()=>this.resize());this.resizeObserver.observe(this.court);
       this.observer=new IntersectionObserver(entries=>{this.visible=entries[0].isIntersecting;this.sync();});this.observer.observe(this.court);
@@ -72,10 +71,7 @@
       this.clock.setRunning(on,performance.now());
       this.el.dataset.playback=on?'playing':'frozen';
       this.button.disabled=paused();this.button.setAttribute('aria-pressed',String(on));
-      this.button.setAttribute('aria-label',on?'Pause recorded CPU rally':'Play recorded CPU rally');
-      this.labels.icon.textContent=on?'Ⅱ':'▶';
-      this.labels.status.textContent=paused()?'Motion paused':on?'Rally in motion':'Frozen';
-      this.labels.instruction.textContent=paused()?'Resume page motion to play':on?(this.pinned?'Playing · pause to freeze':'CPU vs CPU · leave to freeze'):this.manualPause?'Paused · play or re-hover to resume':this.clock.time>.3?'Hover to resume · same rally':'Hover to play · leave to freeze';
+      this.button.setAttribute('aria-label',on?'Pause recorded PongPing rally. Leave to freeze; re-hover to resume.':'Play recorded PongPing rally. Hover to resume; leave to freeze. Tap or press Enter to toggle.');
       this.draw();if(on&&!this.frame)this.frame=requestAnimationFrame(now=>this.tick(now));
       if(!on&&this.frame){cancelAnimationFrame(this.frame);this.frame=0;}
     }
@@ -101,36 +97,27 @@
     }
     draw(){
       if(!this.w||!this.h||this.lost)return;
-      const time=this.clock.time,values=pose(time),f=Math.min(count-1,time*recording.fps);
-      const events=recording.events.filter(e=>e.frame<=f),lastHit=[...events].reverse().find(e=>e.type==='paddle');
-      const hitAge=lastHit?(f-lastHit.frame)/recording.fps:10;
+      const time=this.clock.time,values=pose(time),f=time*recording.fps;
+      const events=recording.events,lastHit=events.filter(e=>e.type==='paddle').reduce((best,e)=>!best||wrap(f-e.frame,loopFrames)<wrap(f-best.frame,loopFrames)?e:best,null);
+      const hitAge=lastHit?wrap(f-lastHit.frame,loopFrames)/recording.fps:10;
       const punch=Math.max(0,1-hitAge/.18);
       this.view={yaw:.57+Math.sin(hitAge*65)*punch*.006,pitch:.48,scale:Math.min(this.w/3.8,this.h/2.85)};
-      const matrices=new Float32Array([...identity,...bodyMatrix(values,7,1.55),...bodyMatrix(values,14,1.55),...bodyMatrix(values,0,1.65)]);
+      const matrices=new Float32Array([...identity,...bodyMatrix(values,7,1.85),...bodyMatrix(values,14,1.85),...bodyMatrix(values,0,1.65)]);
       if(this.renderer)this.renderer.draw({w:this.w,h:this.h,...this.view,now:time*1000,calm:true,pointer:{x:-1000,y:-1000},dotScale:1.05,objectTransforms:matrices,worldOffset:this.data.worldOffset});
       else this.fallback(matrices);
-      this.drawEffects(time,f,values,events);
-      // The loop's brief dissolve is part of recorded time, and freezes with it.
-      const opacity=time<.2?time/.2:time>clipDuration?Math.max(0,1-(time-clipDuration)/.22):1;
-      this.canvas.style.opacity=opacity;this.effects.style.opacity=opacity;
-      const returns=events.filter(e=>e.legal).length,point=f>=recording.pointFrame;
-      this.labels.count.textContent=String(returns).padStart(2,'0');
-      this.labels.shot.textContent=point?`CPU 0${recording.winner+1} / POINT`:(lastHit?`CPU 0${lastHit.owner+1} / ${lastHit.kind.toUpperCase()}`:'CPU 02 / SERVE');
-      const tenths=Math.floor(time*10);this.labels.time.textContent=`00:${String(Math.floor(tenths/10)).padStart(2,'0')}.${tenths%10}`;
-      this.el.style.setProperty('--progress',`${Math.min(100,time/duration*100)}%`);
+      this.drawEffects(f,values,events,hitAge);
       this.card.style.setProperty('--rally-impact',punch.toFixed(3));
       this.el.dataset.replayTime=time.toFixed(4);this.el.dataset.replayFrame=f.toFixed(3);
     }
-    drawEffects(time,f,values,events){
+    drawEffects(f,values,events,hitAge){
       const c=this.fx;c.clearRect(0,0,this.w,this.h);
-      // A short trail follows the recorded flight and resets at the last stroke.
-      const lastHit=[...events].reverse().find(e=>e.type==='paddle');
-      for(let i=19;i>=1;i--){const behind=f-i*1.3;if(behind<0||behind<(lastHit?.frame||0)||f>=recording.pointFrame+12)continue;
+      // Sample across the seam too: neither the trail nor contact effects reset.
+      for(let i=19;i>=1;i--){const age=i*1.3;if(age>hitAge*recording.fps)continue;const behind=wrap(f-age,loopFrames);
         const p=this.project(pose(behind/recording.fps).slice(0,3));
         c.globalAlpha=(1-i/20)*.62;c.fillStyle=this.jam?'#f8d4b4':'#d8e4af';c.beginPath();c.arc(p.x,p.y,(.6+(1-i/20)*.8)*p.k,0,Math.PI*2);c.fill();
       }
       for(const e of events){
-        const age=(f-e.frame)/recording.fps;if(age>.42||age<0)continue;
+        const age=wrap(f-e.frame,loopFrames)/recording.fps;if(age>.42)continue;
         const center=e.p.map(n=>n/recording.precision),radius=.025+age*.4;
         c.strokeStyle=e.type==='table'?'#e1e8cf':this.jam&&e.owner===0?'#ff795e':'#fff2d8';
         c.globalAlpha=(1-age/.42)*.7;c.lineWidth=1;c.beginPath();
@@ -138,7 +125,7 @@
         c.stroke();
         if(e.type==='paddle')for(let i=0;i<7;i++){const a=i/7*Math.PI*2,p=this.project([center[0]+Math.cos(a)*age*.65,center[1]+Math.sin(a)*age*.65,center[2]]);c.fillStyle=c.strokeStyle;c.fillRect(p.x-1,p.y-1,2,2);}
       }
-      if(f<recording.pointFrame+18){
+      {
         const b=this.project(values.slice(0,3)),ground=this.project([values[0],.764,values[2]]);
         if(Math.abs(values[0])<.76&&Math.abs(values[2])<1.37){c.globalAlpha=.14;c.fillStyle='#f5ebcc';c.beginPath();c.ellipse(ground.x,ground.y,5*ground.k,2*ground.k,0,0,Math.PI*2);c.fill();}
         c.globalAlpha=.25;c.strokeStyle=this.jam?'#ffab80':'#e5edab';c.lineWidth=1;c.beginPath();c.arc(b.x,b.y,7*b.k,0,Math.PI*2);c.stroke();
