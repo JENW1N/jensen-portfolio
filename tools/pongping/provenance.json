@@ -1,0 +1,12 @@
+{
+  "repository": "https://github.com/JENW1N/celluloid",
+  "revision": "741d1decda66e4f9d667f0522d840df6bb939f22",
+  "three": "169",
+  "sha256": {
+    "table.js": "5aa563e51ffa8a33404ef19eb3be49439bd7298e6d413d75302606dfa62f96e5",
+    "net.js": "c3ee004ac67ce81c5f4983366c838be4adbe1ac2ed3e3d47ff17c156e179294e",
+    "paddle.js": "3224a4e38e29842a70ecaa57aaf5ab50e9f53730d2e046ade57486e335d7ab07",
+    "ball.js": "ce5077538042ac267d50a532bfffc502b65d2c6bcb7fb9df70faaded87664748"
+  },
+  "palette": "Original asset material colours; the portfolio applies its own display palettes."
+}

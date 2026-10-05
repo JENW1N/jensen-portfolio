@@ -24,6 +24,7 @@ The layouts adapt to mobile widths. Vertical touch scrolling remains available o
 - `math-models.js`: mathematical diagrams and live calculations.
 - `project-models.js`: deterministic resistor, voxel, reference-derived robot arm, game ball, and wake geometry.
 - `project-mesh-data.js`: packed surface samples and depth mesh from Rocket Wake’s deployed jet-ski asset.
+- `pongping-mesh-data.js`, `pongping-models.js`: samples of PongPing’s original procedural assets and two portfolio compositions.
 - `point-renderer.js`: WebGL2 point rendering with invisible depth surfaces; the canvas renderer remains a fallback.
 - `dot-waves.js`: shared object-space displacement field for GPU points, depth surfaces, and the Canvas fallback.
 - `dot-scenes.js`: surface picking, rendering, camera interaction, motion and lifecycle management.
@@ -64,6 +65,14 @@ Sauras Altuzarra I includes both the original prime-quotient conjecture and the 
 The Euler–Rabinowitsch manuscript was found as `~/Downloads/document.pdf`, with an identical `document (1).pdf` copy. The paper gives an unconditional mathematical proof using Heegner–Baker–Stark; its Lean formalization is partial. The file imports the actual Formal Conjectures sequence, verifies the first thirteen rows and the nonsquarefree branch, and deduces the general statement only under the explicit `SquarefreeReducedFormExistence` hypothesis. The entry preserves this distinction and the draft’s authorship and AI disclosure. Its triangle shows the first 24 rows, with primality of all 300 entries cross-checked by a sieve and trial factorization. The verifier matches Tables 1–2 and checks eleven reduced-form certificates, constructing nonsquarefree examples directly and searching squarefree examples finitely. These certificates illustrate the construction without proving the general squarefree premise.
 
 The triangular matchstick entry retains the title **A Counterexample to the Square Conjecture for Triangular Matchstick Prime Sums** and links the unchanged PDF, Lean, LaTeX, and `verify_a105720.py` files. It records the refutation at n = 111008771, where the inclusive block of n + 1 primes sums to 387024194082134596 = 622112686². Its prefix strips and square boundary are schematics with exact values in the readout. `verify_other.py` imports the supplied dependency-free verifier and freshly computes both large prime counts and sums, verifies the endpoint primes and square identity, cross-checks its compressed sieve at all bounds 2–500, and checks the original square terms against an ordinary sieve. Sums and roots are stored as decimal strings to preserve integers beyond JavaScript’s safe-number range. The reported Lean verification is attributed to the manuscript and accompanying report; the final theorems rely on four compiler-trusted `native_decide` evaluations. The disproof does not classify all square terms.
+
+## PongPing and the 404 Game Jam
+
+Projects includes a wide PongPing card for [404 Game Jam 001](https://game.404.xyz/), pairing Exploit Summit’s coral pixel cross with the portfolio’s green field and a dotted 404 watermark. It links to [the accepted submission, entry #16](https://github.com/404-Repo/404-game-jam/pull/16), the competition and gallery, the official jam play URL, and [Exploit Summit](https://exploitsummit.com/). The competition ran 11–25 September 2026; its winners were announced at the Montréal summit. The entry is described as an accepted submission. The Games tab has a separate green-palette card linking to [pongping.io](https://pongping.io/).
+
+The table, net, fitted-rubber paddle, and banded ball are converted directly from the original asset modules at `JENW1N/celluloid` revision `741d1decda66e4f9d667f0522d840df6bb939f22`. Unchanged source copies and their SHA-256 hashes are in `tools/pongping/`. The converter samples a regular lattice across the original triangle surfaces and retains their geometry for depth coverage. The net’s published cloth grid is kept open. Display colours, object scale, placement, and the decorative spin arc are composed for the portfolio. The cards illustrate the game; they do not run its physics. Authorship and Claude Code assistance are credited in both entries.
+
+To rebuild the sampled data: `cd tools/pongping`, `npm ci --ignore-scripts`, then `npm run build`. Three.js 0.169.0 matches the game’s version and is used only during asset conversion; the published portfolio requires no npm installation.
 
 ## Static hosting
 
