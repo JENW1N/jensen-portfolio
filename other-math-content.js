@@ -105,24 +105,7 @@
       certificate: 'verify_other.py', model: 'saurasAltuzarra1'
     },
     {
-      id: 'euler-rabinowitsch', group: 'other', order: 6, number: 'ER',
-      title: 'Euler–Rabinowitsch: the fully prime rows',
-      subtitle: 'OEIS A117531 · prime-generating polynomials · quadratic forms',
-      type: 'Row classification',
-      visualTitle: 'Find a composite inside the row',
-      caption: 'The triangle shows rows 1–24, from top to bottom, with one dot for each value k² − k + pₙ. Gold means prime and teal means composite. The selected row has larger dots; copper marks a composite witness when one exists. For rows after 13, that witness comes from an exact reduced-form certificate. Positions show row and entry indices, without scaling by the polynomial values.',
-      headline: 'The last fully prime row is 13.',
-      result: 'Let pₙ be the nth prime, with p₁ = 2, and let a(n) count the prime values of k² − k + pₙ for 1 ≤ k ≤ n. The manuscript proves that every row after n = 13 contains a composite. More precisely, the only positive rows consisting entirely of primes are n = 1, 2, 3, 5, 7, and 13. The mathematical proof uses the classical Heegner–Baker–Stark class-number-one classification.',
-      equation: 'a(n) = #{1 ≤ k ≤ n: k<sup>2</sup> − k + p<sub>n</sub> prime}<br>a(n) = n &nbsp; ⇔ &nbsp; n ∈ {1, 2, 3, 5, 7, 13}',
-      explanation: 'A reduced binary quadratic form of discriminant 1 − 4p gives coefficients A, b, C with 2 ≤ A ≤ C, positive odd b ≤ A, and 4AC + 1 = b² + 4p. At k = (b + 1)/2, the polynomial factors exactly as AC. The elementary bound pₙ ≤ (n − 1)² places this short composite inside the nth row. The squarefree-discriminant case uses the classical classification; the nonsquarefree case has a direct construction. Exact checks settle the first thirteen rows. Source: Theorem 1.1, Lemmas 2.1 and 3.2–3.3, and Tables 1–2.',
-      scope: 'The Lean formalization is partial. A117531Conjecture.small_rows verifies the first thirteen rows, and A117531Conjecture.conjecture_of_nonsquarefree proves the nonsquarefree branch unconditionally. The general A117531Conjecture.conjecture_of_squarefree_reduced_forms assumes SquarefreeReducedFormExistence; the class-number input remains a formal obligation. The file imports the actual Formal Conjectures sequence definition. The paper reports Lean 4.33.1 verification, an exact target-type audit, and only standard foundational axiom dependencies. This portfolio checks the 24 displayed rows and their finite certificates without replaying Lean. The manuscript’s mathematical proof is unconditional; the supplied Lean theorem is conditional.',
-      credit: 'Jensen Kohlmeyer and Liam Kruer. The manuscript is described as an AI-assisted research draft and credits OpenAI Codex with mathematical exploration, argument development, manuscript preparation, exact computations, and the partial Lean formalization. It makes no claim of priority for this application of classical results.',
-      paper: 'euler-rabinowitsch-prime-rows.pdf',
-      formal: 'EulerRabinowitschPrimeRows.lean',
-      certificate: 'verify_other.py', model: 'eulerRabinowitsch'
-    },
-    {
-      id: 'triangular-matchstick-prime-sums', group: 'other', order: 7, number: 'MS',
+      id: 'triangular-matchstick-prime-sums', group: 'other', order: 6, number: 'MS',
       title: 'A Counterexample to the Square Conjecture for Triangular Matchstick Prime Sums',
       subtitle: 'OEIS A105720 · an additional square term · exact prime sums',
       type: 'Counterexample',

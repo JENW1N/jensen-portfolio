@@ -8,4 +8,8 @@ files = ['index.html','favicon.svg','base.css','styles.css','app.js','wordmark.j
 for name in files:
     shutil.copy2(root / name, out / name)
 shutil.copytree(root / 'papers', out / 'papers', dirs_exist_ok=True)
+# Remove source documents deleted from the portfolio, including older build copies.
+for copied in (out / 'papers').iterdir():
+    if copied.is_file() and not (root / 'papers' / copied.name).exists():
+        copied.unlink()
 print(f'Prepared {len(files)} entry assets and {len(list((out / "papers").iterdir()))} source documents.')

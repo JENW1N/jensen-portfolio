@@ -173,74 +173,6 @@ def prime_sieve(limit):
     return flags
 
 
-def euler_rows():
-    """Finite rows and reduced-form witnesses; not a class-number theorem."""
-    max_n = 24
-    primes = [p for p, prime in enumerate(prime_sieve(100)) if prime][:max_n]
-    assert len(primes) == max_n
-    for p in primes:
-        assert factorization(p) == [[p, 1]]
-    flags = prime_sieve(max_n * (max_n - 1) + primes[-1])
-    complete = {1, 2, 3, 5, 7, 13}
-    table_one = {1: [2], 2: [3, 5], 3: [5, 7, 11],
-                 5: [11, 13, 17, 23, 31],
-                 7: [17, 19, 23, 29, 37, 47, 59],
-                 13: [41, 43, 47, 53, 61, 71, 83, 97, 113, 131, 151, 173, 197]}
-    table_two = {4: (2, 9), 6: (2, 15), 8: (2, 21), 9: (2, 25),
-                 10: (3, 35), 11: (2, 33), 12: (2, 39)}
-    rows = []
-    for n, p in enumerate(primes, 1):
-        entries = []
-        first_composite = None
-        for k in range(1, n + 1):
-            value = k * k - k + p
-            factors = factorization(value)
-            prime = flags[value]
-            assert prime == (factors == [[value, 1]])
-            entries.append(dict(k=k, value=value, prime=prime))
-            if not prime and first_composite is None:
-                divisor = factors[0][0]
-                first_composite = dict(k=k, value=value, divisor=divisor,
-                                       cofactor=value // divisor)
-        count = sum(entry['prime'] for entry in entries)
-        assert (count == n) == (n in complete)
-        if n in table_one:
-            assert [entry['value'] for entry in entries] == table_one[n]
-        if n in table_two:
-            k, value = table_two[n]
-            assert entries[k - 1] == dict(k=k, value=value, prime=False)
-        disc_size = 4 * p - 1
-        disc_factors = factorization(disc_size)
-        squarefree = all(e == 1 for _, e in disc_factors)
-        form = None
-        if n >= 14:
-            assert 41 < p <= (n - 1) ** 2 and count < n
-            if squarefree:
-                # Exhaustive finite search for the displayed certificate only.
-                a, b, c = next((a, b, (b * b + disc_size) // (4 * a))
-                               for a in range(2, isqrt(disc_size // 3) + 1)
-                               for b in range(1, a + 1, 2)
-                               if (b * b + disc_size) % (4 * a) == 0
-                               and (b * b + disc_size) // (4 * a) >= a)
-                assert gcd(gcd(a, b), c) == 1
-            else:
-                q = next(q for q, e in disc_factors if e >= 2)
-                d = disc_size // (q * q)
-                assert q % 2 == 1 and d % 4 == 3
-                a = b = q
-                c = q * ((d + 1) // 4)
-            k = (b + 1) // 2
-            assert 2 <= a <= c and 1 <= b <= a and b % 2 == 1
-            assert 4 * a * c + 1 == b * b + 4 * p
-            assert 3 * a * a <= disc_size and 1 <= k <= n
-            assert entries[k - 1]['value'] == a * c and not flags[a * c]
-            form = dict(A=a, B=b, C=c, k=k, value=a * c)
-        rows.append(dict(n=n, p=p, entries=entries, primeCount=count,
-                         firstComposite=first_composite, discriminant=-disc_size,
-                         squarefree=squarefree, form=form))
-    return dict(maxN=max_n, rows=rows)
-
-
 def matchstick_examples():
     """Fresh exact evaluations of the prime-prefix certificate, including the disproof."""
     flags = prime_sieve(83423)
@@ -329,7 +261,7 @@ def certificate():
                              nSquaredRemainder=total % (n ** 2),
                              squarefree=squarefree))
     return dict(ordowski=ordowski, bala=bala, products=products,
-                wilson=wilson_examples(), sauras=sauras_examples(), eulerRows=euler_rows(),
+                wilson=wilson_examples(), sauras=sauras_examples(),
                 matchstick=matchstick_examples())
 
 
@@ -345,5 +277,4 @@ if __name__ == '__main__':
           '12 squarefree-product or odd-multiple examples for Bala 4, '
           '160 exact Wilson classifications/valuations (12 also by matrix elimination), '
           '5 Sauras Altuzarra denominators (Bernoulli numbers checked two ways), '
-          '24 Euler–Rabinowitsch rows (300 entries, 11 reduced-form certificates), '
           'and four matchstick square sums including the full large prime-prefix certificate.')
