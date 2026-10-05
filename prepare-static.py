@@ -4,7 +4,7 @@ import shutil
 root = Path(__file__).resolve().parent
 out = root / 'dist'
 out.mkdir(exist_ok=True)
-files = ['index.html','favicon.svg','base.css','styles.css','app.js','wordmark.js','identity-motion.js','math-content.js','math-data.js','math-models.js','other-math-content.js','other-math-data.js','other-math-models.js','project-models.js','dot-scenes.js','dot-waves.js','point-renderer.js','project-mesh-data.js','pongping-mesh-data.js','pongping-models.js']
+files = ['index.html','favicon.svg','base.css','styles.css','app.js','wordmark.js','identity-motion.js','math-content.js','math-data.js','math-models.js','other-math-content.js','other-math-data.js','other-math-models.js','project-models.js','dot-scenes.js','dot-waves.js','point-renderer.js','project-mesh-data.js','pongping-mesh-data.js','pongping-models.js','pongping-replay-data.js','pongping-replay.js']
 for name in files:
     shutil.copy2(root / name, out / name)
 shutil.copytree(root / 'papers', out / 'papers', dirs_exist_ok=True)

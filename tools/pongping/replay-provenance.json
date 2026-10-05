@@ -1,0 +1,66 @@
+{
+  "repository": "https://github.com/JENW1N/celluloid",
+  "revision": "741d1decda66e4f9d667f0522d840df6bb939f22",
+  "sourceSHA256": {
+    "bots.js": "7e77a137e8a867c71fdbb21f178339cfd269123bce63535f218e6616ec53acf4",
+    "physics.js": "49144889db0190193b05cd2816a5ee123fa9ca08592634ec841d8830afe8170f",
+    "rules.js": "51103e8c3830cfc3380ce34a93d52d3f2f7c7dc55930bacb63c3ced2abbe14d6",
+    "consts.js": "d0841eb63bed6cd33f39db4ed921528e4a21cf83eaedf999b59ac96d849cbaa3"
+  },
+  "seed": 404,
+  "preset": {
+    "name": "CLUB",
+    "venue": "club",
+    "speed": 8.5,
+    "react": 0.07,
+    "sigma": 0.055,
+    "sigmaTheta": 0.008,
+    "spd": [
+      6.5,
+      9
+    ],
+    "spin": [
+      120,
+      260
+    ],
+    "smash": false,
+    "letsOut": 0.25,
+    "whiff": 0,
+    "place": "center",
+    "early": 0.15,
+    "serveSpd": [
+      6,
+      8
+    ],
+    "serveSpin": 120,
+    "serveToPaddle": false,
+    "serveReach": 0.45,
+    "serveDepth": [
+      0.88,
+      1.2
+    ],
+    "assist": 1.45,
+    "assistAngle": 0.4,
+    "assistSpin": 420,
+    "assistPace": 0.4,
+    "assistBoost": 2,
+    "magnet": 0.75,
+    "magnetR": 0.28,
+    "magnetMax": 0.13,
+    "swingHold": 0.16,
+    "autoSwing": true,
+    "approachSlow": 0.2,
+    "assistYaw": 0.13,
+    "wrist": 0.45,
+    "slow": 0.94,
+    "aim": true
+  },
+  "simulationFPS": 120,
+  "physicsSubstep": "at most 1/600 s",
+  "legalReturns": 43,
+  "durationSeconds": 25.55,
+  "winner": 1,
+  "reason": "NET",
+  "validation": "Both CPUs use Bot; returns alternate and follow the correct-side bounce; Match accepts every return.",
+  "loop": "After the point, a short dissolve resets the recorded frame. Hover time freezes every part of the replay."
+}

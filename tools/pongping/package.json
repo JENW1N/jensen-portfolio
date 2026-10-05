@@ -2,6 +2,6 @@
   "name": "portfolio-pongping-samples",
   "private": true,
   "type": "module",
-  "scripts": { "build": "node sample.mjs" },
+  "scripts": { "build": "node sample.mjs && node record.mjs", "record": "node record.mjs", "test": "node verify-replay.mjs" },
   "dependencies": { "three": "0.169.0" }
 }
