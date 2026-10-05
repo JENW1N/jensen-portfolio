@@ -61,6 +61,26 @@
     },
     bala1: (state = {}) => residuePlot(state, false),
     bala2: (state = {}) => residuePlot(state, true),
+    triangularMatchstick(state = {}) {
+      const row = find(data.matchstick, 'n', state.index, 111008771), points = [];
+      for (let i = 0; i < 14; i++) {
+        points.push(dot(-1.28 + i * .085, .83, teal, 2.5));
+        points.push(dot(.18 + i * .085, .83, gold, 2.5));
+      }
+      connect(points, [.73, .76], [0, .05]);
+      for (let i = 0; i <= 14; i++) {
+        const t = i / 14;
+        points.push(dot(-.38 + .76 * t, .01, copper, 2),
+                    dot(-.38 + .76 * t, -.75, copper, 2));
+        if (i > 0 && i < 14) points.push(dot(-.38, .01 - .76 * t, copper, 2),
+                                       dot(.38, .01 - .76 * t, copper, 2));
+      }
+      return {points, flat: true, labels: [
+        label('prime-prefix subtraction', 0, 1.14),
+        label('remove 1…n−1', -.72, .49), label('keep n…2n', .74, .49),
+        label('r²', 0, -.37), label('r = ' + row.root, 0, -1.02)
+      ], note: `n = ${row.n}. pₙ = ${row.first}; p₂ₙ = ${row.last}; both endpoints are prime. π(pₙ − 1) = ${row.countBefore}, π(p₂ₙ) = ${row.countEnd}, so the block contains ${row.termCount} primes. P(p₂ₙ) − P(pₙ − 1) = ${row.sumEnd} − ${row.sumBefore} = ${row.total} = ${row.root}². ${row.counterexample ? 'This index is outside {3, 6, 4072}, so it disproves the proposed square classification.' : 'This is one of the three square terms in the proposed list.'} Every displayed integer comes from the exact prefix-sieve check; dot counts and square geometry are schematic.`};
+    },
     eulerRabinowitsch(state = {}) {
       const row = find(data.eulerRows.rows, 'n', state.row, 14), points = [];
       const Y = n => .96 - 1.85 * (n - 1) / (data.eulerRows.maxN - 1);
@@ -147,6 +167,10 @@
     ]),
     bala1: () => select('prime', 'Eligible prime p', primeOptions),
     bala2: () => select('prime', 'Eligible prime p', primeOptions),
+    triangularMatchstick: () => select('index', 'Index n', [
+      [111008771, '111008771 · new'], [3, '3 · original'],
+      [6, '6 · original'], [4072, '4072 · original']
+    ]),
     eulerRabinowitsch: () => select('row', 'Row n',
       [data.eulerRows.rows[13], ...data.eulerRows.rows.filter(row => row.n !== 14)]
         .map(row => [row.n, `${row.n} · pₙ = ${row.p}`])),

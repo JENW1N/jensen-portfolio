@@ -1,0 +1,331 @@
+\documentclass[11pt,reqno]{amsart}
+\usepackage[T1]{fontenc}
+\usepackage{mathptmx}
+\usepackage{amsmath,amssymb,booktabs}
+\usepackage[hidelinks]{hyperref}
+\hypersetup{pdftitle={A Counterexample to the Square Conjecture for Triangular Matchstick Prime Sums},pdfauthor={Jensen Kohlmeyer and Liam Kruer}}
+\usepackage{listings}
+\usepackage[margin=1in]{geometry}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+\newcommand{\Psum}{\mathcal P}
+\newcommand{\floor}[1]{\left\lfloor #1\right\rfloor}
+\lstset{basicstyle=\ttfamily\footnotesize,columns=fullflexible,
+  keepspaces=true,breaklines=true,frame=none,aboveskip=8pt,belowskip=8pt}
+
+\title[Triangular matchstick prime sums]{A counterexample to the square conjecture\\for triangular matchstick prime sums}
+\author{Jensen Kohlmeyer}
+\address{Purdue University, West Lafayette, Indiana, USA}
+\email{jenwin@purdue.edu}
+\author{Liam Kruer}
+\address{Purdue University, West Lafayette, Indiana, USA}
+\email{kruerl@purdue.edu}
+\date{October 4, 2026}
+\subjclass[2020]{Primary 11A41; Secondary 11Y16, 68V20}
+\keywords{Prime sums, perfect squares, OEIS A105720, computer-assisted proof, Lean}
+
+\begin{document}
+\begin{abstract}
+Let $p_j$ be the $j$th prime, with $p_1=2$, and let
+$a(n)=\sum_{j=n}^{2n}p_j$. The square conjecture associated with
+OEIS A105720 asserts that, for positive $n$, the value $a(n)$ is a
+square exactly when $n\in\{3,6,4072\}$. We give the counterexample
+\[
+ a(111008771)=387024194082134596=622112686^2.
+\]
+The calculation is certified by exact prime counts and prime sums at
+two explicit bounds. We prove the correctness of the compressed sieve
+used to obtain these values and provide a single-file Lean refutation
+of the precise statement in the Formal Conjectures repository.
+The finite numerical checks use Lean's \texttt{native\_decide}; its
+compiler trust assumption is stated explicitly.
+\end{abstract}
+\maketitle
+
+\section{The conjecture and the counterexample}
+
+The sequence A105720 in the On-Line Encyclopedia of Integer
+Sequences~\cite{oeis} is defined by
+\begin{equation}\label{eq:sequence}
+ a(n)=\sum_{j=n}^{2n}p_j,\qquad n\geq1.
+\end{equation}
+Its entry asks whether the only square terms occur at $n=3,6,4072$.
+The corresponding values are $6^2$, $13^2$, and $15735^2$.
+The Formal Conjectures repository~\cite{formal} expresses the question
+as the equivalence
+\begin{equation}\label{eq:conjecture}
+ \forall n\geq1,\quad
+ a(n)\text{ is a square}\ \Longleftrightarrow\
+ n=3\ \text{or}\ n=6\ \text{or}\ n=4072.
+\end{equation}
+We disprove this equivalence by an additional square term.
+
+\begin{theorem}\label{thm:main}
+For $N=111008771$,
+\[
+ \sum_{j=N}^{2N}p_j=387024194082134596=622112686^2.
+\]
+In particular, the equivalence \eqref{eq:conjecture} is false.
+\end{theorem}
+
+The result is a finite, computer-assisted disproof. It does not
+classify all square terms of the sequence or assert that there are
+infinitely many such terms. The sieve employed below is a compressed
+form of Eratosthenes' sieve; the contribution here is the explicit
+counterexample and its verification against the stated conjecture.
+
+\newpage
+\section{An exact arithmetic certificate}
+
+Write
+\[
+ \pi(x)=\#\{q\leq x:q\text{ is prime}\},\qquad
+ \Psum(x)=\sum_{\substack{q\leq x\\q\text{ prime}}}q.
+\]
+Set $L=2274652151$ and $U=4711447171$. The certificate consists of
+the following integers:
+\begin{center}
+\begin{tabular}{@{}rrr@{}}
+\toprule
+$x$ & $\pi(x)$ & $\Psum(x)$\\
+\midrule
+$2274652150=L-1$ & $111008770$ & $123000804558174777$\\
+$4711447171=U$ & $222017542$ & $510024998640309373$\\
+\bottomrule
+\end{tabular}
+\end{center}
+The endpoints $L$ and $U$ are also prime. Primality can be checked by
+trial division through their integer square roots. Sections~3 and~4
+justify and certify the four table entries.
+
+\begin{proof}[Proof of Theorem~\ref{thm:main} from the certificate]
+The identity $\pi(L-1)=N-1$, together with the primality of $L$, gives
+$L=p_N$. Similarly, $\pi(U)=2N$ and the primality of $U$ give
+$U=p_{2N}$. Therefore
+\begin{align*}
+ a(N)&=\Psum(U)-\Psum(L-1)\\
+     &=510024998640309373-123000804558174777\\
+     &=387024194082134596\\
+     &=622112686^2.
+\end{align*}
+Since $N$ is positive and differs from $3$, $6$, and $4072$, this
+square term contradicts the forward implication in
+\eqref{eq:conjecture}.
+\end{proof}
+
+\section{Correctness of the compressed sieve}
+
+For an integer $m\geq2$, let $\ell(m)$ denote its least prime
+factor. Before processing an integer $p\geq2$, define the survivors
+below $v$ by
+\[
+ R_p(v)=\{m:2\leq m\leq v,\quad
+             m\text{ is prime}\ \text{or}\ p\leq\ell(m)\}.
+\]
+Let $C_p(v)=\#R_p(v)$ and $T_p(v)=\sum_{m\in R_p(v)}m$.
+For $v\geq1$, the initial state is
+\begin{equation}\label{eq:initial}
+ C_2(v)=v-1,\qquad T_2(v)=\frac{v(v+1)}2-1.
+\end{equation}
+
+\begin{lemma}\label{lem:step}
+If $p$ is prime and $v\geq p^2$, then
+\begin{align}
+ C_{p+1}(v)&=C_p(v)-\bigl(C_p(\floor{v/p})-C_p(p-1)\bigr),\label{eq:countstep}\\
+ T_{p+1}(v)&=T_p(v)-p\bigl(T_p(\floor{v/p})-T_p(p-1)\bigr).\label{eq:sumstep}
+\end{align}
+If $p$ is composite, or if $v<p^2$, then $R_{p+1}(v)=R_p(v)$.
+\end{lemma}
+
+\begin{proof}
+An integer belongs to $R_p(v)\setminus R_{p+1}(v)$ precisely when
+it is composite and its least prime factor is $p$. Such an integer
+has the form $pm$, where
+\[
+ p\leq m\leq\floor{v/p},\qquad p\leq\ell(m).
+\]
+Conversely, these conditions imply that $pm$ is composite with least
+prime factor $p$. Indeed, a prime divisor of $pm$ either equals $p$
+or divides $m$, and in the latter case it is at least $p$.
+Thus multiplication by $p$ is a bijection
+\[
+ R_p(\floor{v/p})\setminus R_p(p-1)
+ \longrightarrow R_p(v)\setminus R_{p+1}(v).
+\]
+Here a surviving prime $m\geq p$ also satisfies $\ell(m)=m\geq p$.
+The hypothesis $v\geq p^2$ ensures
+$R_p(p-1)\subseteq R_p(\floor{v/p})$. Taking cardinalities and
+sums gives \eqref{eq:countstep} and \eqref{eq:sumstep}.
+
+If $p$ is composite it cannot be a least prime factor. If $v<p^2$,
+there is no composite below $v$ with least prime factor $p$, since
+every composite $r$ satisfies $\ell(r)^2\leq r$. These observations
+give the two unchanged-state cases.
+\end{proof}
+
+For a fixed bound $x$, put $B=\floor{\sqrt{x}}$ and use the finite set
+\begin{equation}\label{eq:grid}
+ V_x=\{\floor{x/i}:1\leq i\leq B\}\cup\{1,\ldots,B\}.
+\end{equation}
+This uses at most $2B$ entries. The entries needed on the right of
+\eqref{eq:countstep} and \eqref{eq:sumstep} are present in this set.
+
+\begin{lemma}\label{lem:closure}
+If $v\in V_x$, $2\leq p\leq B$, and $v\geq p^2$, then
+$\floor{v/p}\in V_x$ and $p-1\in V_x$.
+\end{lemma}
+
+\begin{proof}
+The second assertion is immediate. If $v\leq B$, then
+$1\leq\floor{v/p}\leq B$. Otherwise write $v=\floor{x/i}$
+with $i\leq B$. Integer division gives
+\[
+ \floor{v/p}=\floor{x/(ip)}.
+\]
+If $ip\leq B$, this is an entry in the quotient part of $V_x$.
+If $ip>B$, then $x<(B+1)^2$ gives
+$\floor{x/(ip)}\leq B$, so it is in the small-integer part.
+The assumption $v\geq p^2$ ensures the quotient is positive.
+\end{proof}
+
+\begin{corollary}\label{cor:algorithm}
+Initialize the tables on $V_x$ by \eqref{eq:initial}, and apply
+Lemma~\ref{lem:step} for $p=2,3,\ldots,B$. Read each right-hand side
+from the preceding stage. The final values at $x$ are exactly
+$\pi(x)$ and $\Psum(x)$.
+\end{corollary}
+
+\begin{proof}
+Lemmas~\ref{lem:step} and~\ref{lem:closure} maintain the invariant
+that the tables equal $C_p$ and $T_p$ at every stored bound.
+After processing $B$, the survivors are $R_{B+1}(v)$.
+If a composite $m\leq x$ survived, it would satisfy
+$\ell(m)\geq B+1$, hence $m\geq(B+1)^2>x$, a contradiction.
+Every prime survives every stage. The final survivors below $x$
+are therefore precisely the primes at most $x$.
+\end{proof}
+
+The two certificate computations use $B=47693$ and $B=68639$,
+respectively. All calculations use exact integer arithmetic.
+The independent Python verifier reads and updates the compressed
+tables in decreasing order of $v$. Since
+$\floor{v/p}<v$, the required entries still hold the preceding
+stage's values at the time of each update. The Lean implementation
+instead reads an immutable preceding-stage table and writes the
+new entries to a separate logical table; both implement the same
+recurrences.
+
+\section{Formal refutation and reproducibility}
+
+The companion file \texttt{TriangularMatchstickPrimeSums.lean} imports the exact
+repository module
+\begin{center}\small
+\texttt{FormalConjectures.OEIS.\guillemotleft105720\guillemotright}.
+\end{center}
+The repository uses zero-based indexing for
+\texttt{Nat.nth Nat.Prime}. Its definition, for $n>0$, is
+\[
+ \texttt{OeisA105720.a}(n)
+   =\sum_{i\in[n-1,\,2n)}\texttt{Nat.nth Nat.Prime}(i),
+\]
+which is exactly \eqref{eq:sequence}. In particular, there are
+$n+1$ summands, including both endpoint primes.
+
+The formal development proves the survivor characterization, the
+multiplication bijection of Lemma~\ref{lem:step}, the weighted
+recurrence, and the table invariant. Array indexing and the finite
+grid's closure conditions are checked as explicit decidable
+propositions. The computed tables are then connected to Mathlib's
+finite sets of primes. Finally, the bijection between those sets
+and the initial segments of \texttt{Nat.nth Nat.Prime} identifies
+the prime-prefix sums with the repository's indexed sum.
+
+The concluding statements have the following form:
+\begin{lstlisting}
+theorem counterexample_value :
+  OeisA105720.a 111008771 = 622112686 ^ 2
+
+theorem conjecture_false :
+  Not (forall (n : Nat), 0 < n ->
+    (IsSquare (OeisA105720.a n) <->
+      Or (n = 3) (Or (n = 6) (n = 4072))))
+\end{lstlisting}
+The displayed second statement uses Lean's ASCII notation; the
+companion file uses the corresponding mathematical symbols.
+The original repository declaration of the conjecture is never
+used as a premise.
+
+\subsection*{The trust boundary}
+The large finite table calculations and closure checks use
+\texttt{native\_decide}. This tactic trusts Lean's evaluation of
+compiled code~\cite{leanref}; it is not a certificate whose entire
+numerical computation is reduced by the logical kernel.
+In Lean~4.33.1 these checks introduce automatically generated
+evaluation axioms. The final theorems depend on the four such
+axioms for \texttt{lower\_grid}, \texttt{lower\_result},
+\texttt{upper\_grid}, and \texttt{upper\_result}, together with
+the standard axioms \texttt{propext}, \texttt{Classical.choice},
+and \texttt{Quot.sound}.
+The source includes \texttt{\#print axioms} checks for the final
+theorems so that this dependency is visible. There are no admitted
+proofs in the companion file, and the proof does not depend on
+the unproved repository conjecture. The independent exact Python
+and C++ calculations provide additional checks of the numerical
+inputs, while the generic sieve lemmas and the connection to the
+repository statement are proved in Lean.
+
+\subsection*{Pinned environment}
+The development targets Lean~4.33.1 and the Formal Conjectures
+revision
+\begin{center}\small\ttfamily
+89294ea02bd7cd678d59984add52cb4baef3dbf4.
+\end{center}
+That revision pins Mathlib to
+\begin{center}\small\ttfamily
+0df444a360eaa60ab8c11dca51a86af692955474.
+\end{center}
+After building \texttt{FormalConjectures.OEIS.105720} in that
+checkout, the single companion file can be checked from the
+repository root with
+\begin{lstlisting}
+lake env lean /absolute/path/to/TriangularMatchstickPrimeSums.lean
+\end{lstlisting}
+The accompanying \texttt{verify\_a105720.py} independently verifies
+the certificate and the square identity. An exact segmented-sieve
+search in \texttt{search\_a105720.cpp} located the counterexample
+using
+\[
+ a(n+1)=a(n)-p_n+p_{2n+1}+p_{2n+2},\qquad a(1)=5.
+\]
+The search is a discovery tool; the disproof needs only the two
+prime-count and prime-sum evaluations in Section~2.
+
+\subsection*{Acknowledgment of AI assistance}
+OpenAI Codex assisted with the computational search, independent
+verification, Lean formalization, and preparation of this
+manuscript. Jensen Kohlmeyer and Liam Kruer are the listed human
+authors. The computations, formal source, and stated trust assumptions are supplied for
+independent review.
+
+\begin{thebibliography}{9}
+\raggedright
+\bibitem{oeis}
+The OEIS Foundation Inc., \emph{The On-Line Encyclopedia of
+Integer Sequences}, sequence A105720, contributed by Zak Seidov,
+2005. \url{https://oeis.org/A105720}. Accessed October 4, 2026.
+
+\bibitem{formal}
+The Formal Conjectures Authors, \emph{Formal Conjectures},
+\texttt{FormalConjectures/OEIS/105720.lean}, revision
+\texttt{89294ea02bd7cd678d59984add52cb4baef3dbf4}.
+\url{https://github.com/google-deepmind/formal-conjectures}.
+
+\bibitem{leanref}
+The Lean Language Reference, \emph{Tactic reference},
+\texttt{native\_decide}, version 4.33.
+\url{https://lean-lang.org/doc/reference/4.33.0/Tactic-Proofs/Tactic-Reference/}.
+\end{thebibliography}
+\end{document}

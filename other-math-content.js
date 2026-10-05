@@ -120,6 +120,24 @@
       paper: 'euler-rabinowitsch-prime-rows.pdf',
       formal: 'EulerRabinowitschPrimeRows.lean',
       certificate: 'verify_other.py', model: 'eulerRabinowitsch'
+    },
+    {
+      id: 'triangular-matchstick-prime-sums', group: 'other', order: 7, number: 'MS',
+      title: 'A Counterexample to the Square Conjecture for Triangular Matchstick Prime Sums',
+      subtitle: 'OEIS A105720 · an additional square term · exact prime sums',
+      type: 'Counterexample',
+      visualTitle: 'Subtract the prefix; reveal another square',
+      caption: 'The teal strip is the prime prefix being subtracted; the gold strip is the retained primes with indices n through 2n, including both endpoints. The copper square represents the resulting sum, with its exact side r labeled. This is a schematic: dot counts and distances do not scale with the number of primes or the square’s size. Select an original square term or the counterexample to see the exact certificate.',
+      headline: 'A fourth square disproves the proposed list.',
+      result: 'Write a(n) = Σⱼ₌ₙ²ⁿ pⱼ, where pⱼ is the jth prime and p₁ = 2. The conjecture proposed that a(n) is a square exactly at n = 3, 6, and 4072. The manuscript gives another square at n = 111008771: the sum is 387024194082134596 = 622112686². This single finite counterexample refutes the equivalence. The sum has n + 1 terms, including both endpoint primes.',
+      equation: 'a(111008771) = 387024194082134596<br>= 622112686<sup>2</sup><br>111008771 ∉ {3, 6, 4072}',
+      explanation: 'Let P(x) be the sum of primes at most x and π(x) their count. Exact evaluations give π(2274652150) = 111008770 and π(4711447171) = 222017542. The corresponding prime sums are 123000804558174777 and 510024998640309373; their difference is the claimed square. The endpoint primes identify the indexed block. A compressed Eratosthenes sieve computes both counts and sums using at most twice the integer square root of the bound in stored entries. The paper proves its survivor recurrence and lookup-grid correctness. Source: Theorem 1.1 and Sections 2–4.',
+      scope: 'The supplied Lean file proves A105720.counterexample_value and A105720.conjecture_false using the actual OeisA105720.a definition; it does not use the unproved repository conjecture. The paper and verification report record Lean 4.33.1 checking. Four native_decide checks introduce generated evaluation axioms for the two finite grids and two sieve outputs, so the final result trusts the compiler/runtime as well as the standard foundational axioms. The generic correctness arguments are ordinary Lean proofs. This portfolio freshly recomputes the exact prime-prefix certificate with the supplied Python verifier without replaying Lean. The counterexample does not classify all square terms or establish infinitely many of them.',
+      credit: 'Jensen Kohlmeyer and Liam Kruer. The manuscript credits OpenAI Codex assistance with the computational search, independent verification, Lean formalization, and manuscript preparation; the human authors provide the computations, source, and trust assumptions for review.',
+      paper: 'triangular-matchstick-prime-sums.pdf',
+      formal: 'TriangularMatchstickPrimeSums.lean',
+      latex: 'TriangularMatchstickPrimeSums.tex',
+      certificate: 'verify_a105720.py', model: 'triangularMatchstick'
     }
   );
 })();

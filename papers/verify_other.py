@@ -10,6 +10,7 @@ import json
 from fractions import Fraction
 from math import comb, factorial, gcd, isqrt, lcm, prod
 from pathlib import Path
+from verify_a105720 import is_prime_trial, prime_stats
 
 
 def factorization(n):
@@ -240,6 +241,42 @@ def euler_rows():
     return dict(maxN=max_n, rows=rows)
 
 
+def matchstick_examples():
+    """Fresh exact evaluations of the prime-prefix certificate, including the disproof."""
+    flags = prime_sieve(83423)
+    primes = [p for p, prime in enumerate(flags) if prime]
+    running_count, running_sum = 0, 0
+    for x in range(2, 501):
+        if flags[x]:
+            running_count += 1
+            running_sum += x
+        assert prime_stats(x) == (running_count, running_sum)
+    rows = []
+    for n, first, last, root in [(3, 5, 13, 6), (6, 13, 37, 13),
+                                (4072, 38653, 83423, 15735),
+                                (111008771, 2274652151, 4711447171, 622112686)]:
+        assert is_prime_trial(first) and is_prime_trial(last)
+        count_before, sum_before = prime_stats(first - 1)
+        count_end, sum_end = prime_stats(last)
+        total = sum_end - sum_before
+        assert count_before == n - 1 and count_end == 2 * n
+        assert count_end - count_before == n + 1 and total == root ** 2
+        if n <= 4072:
+            assert primes[n - 1] == first and primes[2 * n - 1] == last
+            assert sum(primes[:n - 1]) == sum_before
+            assert sum(primes[:2 * n]) == sum_end
+            assert sum(primes[n - 1:2 * n]) == total
+        else:
+            assert (sum_before, sum_end) == (123000804558174777, 510024998640309373)
+            assert total == 387024194082134596 and n not in (3, 6, 4072)
+        rows.append(dict(n=n, first=first, last=last, countBefore=count_before,
+                         countEnd=count_end, termCount=n + 1, sumBefore=str(sum_before),
+                         sumEnd=str(sum_end), total=str(total), root=str(root),
+                         counterexample=n not in (3, 6, 4072)))
+        print(f'Checked matchstick prime sum n={n}: {total}={root}²', flush=True)
+    return rows
+
+
 def certificate():
     ordowski = []
     for n in (9, 25, 27, 45, 75, 81, 125, 225, 343):
@@ -292,7 +329,8 @@ def certificate():
                              nSquaredRemainder=total % (n ** 2),
                              squarefree=squarefree))
     return dict(ordowski=ordowski, bala=bala, products=products,
-                wilson=wilson_examples(), sauras=sauras_examples(), eulerRows=euler_rows())
+                wilson=wilson_examples(), sauras=sauras_examples(), eulerRows=euler_rows(),
+                matchstick=matchstick_examples())
 
 
 if __name__ == '__main__':
@@ -307,4 +345,5 @@ if __name__ == '__main__':
           '12 squarefree-product or odd-multiple examples for Bala 4, '
           '160 exact Wilson classifications/valuations (12 also by matrix elimination), '
           '5 Sauras Altuzarra denominators (Bernoulli numbers checked two ways), '
-          'and 24 Euler–Rabinowitsch rows (300 entries, 11 reduced-form certificates).')
+          '24 Euler–Rabinowitsch rows (300 entries, 11 reduced-form certificates), '
+          'and four matchstick square sums including the full large prime-prefix certificate.')
