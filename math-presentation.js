@@ -25,7 +25,8 @@
     'bala-4':{scope:'Prime-square divisibility for eligible odd multiples. The n² conclusion requires the stated squarefree-product hypotheses.'},
     'wilson-integrality':{scope:'Exactly 36 sizes give an integer reciprocal determinant. The separate power-of-two denominator conjecture is outside this result.'},
     'sauras-altuzarra-1':{scope:'An exact denominator formula under p > 3 and both primality hypotheses. Infinitely many qualifying primes are not claimed.'},
-    'triangular-matchstick-prime-sums':{scope:'One square-valued counterexample at n = 111008771. No classification or infinitude of square terms is claimed.',status:'Uses native_decide · Lean not replayed here'}
+    'triangular-matchstick-prime-sums':{scope:'One square-valued counterexample at n = 111008771. No classification or infinitude of square terms is claimed.',status:'Uses native_decide · Lean not replayed here'},
+    'sun-5':{scope:'The eventual assertion fails at m = 33, even with integer indices. The finite explorer does not establish infinitude; other A160324 conjectures remain outside this result.'}
   };
   window.MathPresentation={notes,selected:[
     {id:'erdos-108',number:'108',field:'Graph theory',title:'A limit to high-girth subgraphs.',description:'Graphs of arbitrarily high chromatic number whose four-cycle-free subgraphs are six-colorable.',status:'Lean verified on Conjectures.io',recognition:'https://www.erdosproblems.com/forum/thread/108/proof-claims',report:report108+'#verification-report',reportLabel:'Lean verification'},

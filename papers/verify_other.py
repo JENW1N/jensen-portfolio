@@ -11,6 +11,7 @@ from fractions import Fraction
 from math import comb, factorial, gcd, isqrt, lcm, prod
 from pathlib import Path
 from verify_a105720 import is_prime_trial, prime_stats
+from verify_sun5 import sun_examples
 
 
 def factorization(n):
@@ -262,7 +263,7 @@ def certificate():
                              squarefree=squarefree))
     return dict(ordowski=ordowski, bala=bala, products=products,
                 wilson=wilson_examples(), sauras=sauras_examples(),
-                matchstick=matchstick_examples())
+                matchstick=matchstick_examples(), sun=sun_examples())
 
 
 if __name__ == '__main__':
@@ -277,4 +278,5 @@ if __name__ == '__main__':
           '12 squarefree-product or odd-multiple examples for Bala 4, '
           '160 exact Wilson classifications/valuations (12 also by matrix elimination), '
           '5 Sauras Altuzarra denominators (Bernoulli numbers checked two ways), '
-          'and four matchstick square sums including the full large prime-prefix certificate.')
+          'four matchstick square sums including the full large prime-prefix certificate, '
+          'and eight Sun polygonal exceptions with 63-value windows in both index domains.')

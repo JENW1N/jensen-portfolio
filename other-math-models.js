@@ -61,6 +61,22 @@
     },
     bala1: (state = {}) => residuePlot(state, false),
     bala2: (state = {}) => residuePlot(state, true),
+    sun5(state = {}) {
+      const row = find(data.sun.rows, 'n', state.exception, 18), points = [];
+      const integers = state.indices === 'integer';
+      const counts = integers ? row.integer : row.natural;
+      for (let i = 0; i < counts.length; i++) {
+        const selected = row.start + i === row.n;
+        points.push(dot(-1.12 + (i % 9) * .28, .83 - Math.floor(i / 9) * .255,
+                        selected ? copper : counts[i] ? gold : dim,
+                        selected ? 7 : counts[i] ? 4 : 2.5));
+      }
+      const represented = counts.filter(count => count > 0).length;
+      return {points, flat: true, labels: [
+        label('orders 34 / 35 / 36', 0, 1.16),
+        label(`${row.start} → ${row.end}`, 0, -1.05)
+      ], note: `T = ${row.t}, n = (T² − 392089)/35904 = ${row.n}. With ${integers ? 'arbitrary integer' : 'nonnegative'} indices, ${represented} of the ${counts.length} integers ${row.start}…${row.end} are representable; the copper exception has zero representations. ${row.n === 18 ? 'This is n₀ = 18 in the unbounded prime-power family.' : 'This Table 1 prime-parameter example is not a successive member of the prime-power family.'} Both exact counting methods agree for every displayed number.`};
+    },
     triangularMatchstick(state = {}) {
       const row = find(data.matchstick, 'n', state.index, 111008771), points = [];
       for (let i = 0; i < 14; i++) {
@@ -140,6 +156,9 @@
     ]),
     bala1: () => select('prime', 'Eligible prime p', primeOptions),
     bala2: () => select('prime', 'Eligible prime p', primeOptions),
+    sun5: () => select('exception', 'Exception n',
+      data.sun.rows.map(row => [row.n, `${row.n} · T = ${row.t}`])) +
+      select('indices', 'Indices', [['natural', 'Nonnegative integers'], ['integer', 'All integers']]),
     triangularMatchstick: () => select('index', 'Index n', [
       [111008771, '111008771 · new'], [3, '3 · original'],
       [6, '6 · original'], [4072, '4072 · original']

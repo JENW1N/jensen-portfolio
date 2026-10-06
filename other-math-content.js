@@ -121,6 +121,23 @@
       formal: 'TriangularMatchstickPrimeSums.lean',
       latex: 'TriangularMatchstickPrimeSums.tex',
       certificate: 'verify_a105720.py', model: 'triangularMatchstick'
+    },
+    {
+      id: 'sun-5', group: 'other', order: 7, number: 'S5',
+      title: 'Sun 5: gaps that never disappear',
+      subtitle: 'Zhi-Wei Sun · OEIS A160324 · consecutive polygonal numbers',
+      type: 'Infinite counterexamples',
+      visualTitle: 'Three polygonal orders, one missing sum',
+      caption: 'Each dot is one integer, read left to right and then row by row. Gold marks a sum of a 34-, 35-, and 36-gonal number; dim dots mark gaps, and copper marks the selected exception. The eight examples come from Table 1. Exact finite counts illustrate the result; the infinite family requires the paper’s proof.',
+      headline: 'Three consecutive orders leave infinitely many gaps.',
+      result: 'Write pⱼ(t) = (j − 2)t(t − 1)/2 + t. The manuscript constructs positive integers nₖ → ∞ that cannot equal p₃₄(x) + p₃₅(y) + p₃₆(z), even for x, y, z ∈ ℤ. At m = 33, this disproves Sun’s fifth conjecture that three consecutive polygonal orders represent every sufficiently large integer.',
+      equation: 'n<sub>k</sub> = (1019<sup>160k + 2</sup> − 392089) / 35904<br>k ≥ 0 &nbsp; · &nbsp; n<sub>0</sub> = 18 &nbsp; · &nbsp; n<sub>k</sub> → ∞',
+      explanation: 'Completing squares turns a proposed representation into T² = 561X² + 136Y² + 2112Z². Its factorization AB = 544(Y² + 2(X − 2Z)²) forces a prime congruent to 5 or 7 modulo 8 to have odd valuation on the left and even valuation in the norm on the right. Choosing T = 1019^(80k + 1) supplies the needed congruences and avoids those prime divisors. The resulting unbounded family, rather than a single small exception, refutes the eventual quantifier. Source: Theorem 1.1 and Sections 2–4.',
+      scope: 'The supplied Lean file proves SunConjecture5.sun_conjecture5_false, the negation of the exact type of OeisA160324.conjecture5. It extracts that type without invoking the repository’s admitted proof. The file also proves the closed formula, positivity, nₖ ≥ k, arbitrarily large natural-index exceptions, and nonrepresentation for integer indices. The paper reports Lean 4.33.1 checking against its pinned Formal Conjectures and Mathlib revisions, with only propext, Classical.choice, and Quot.sound. The source contains no admitted proof, custom axiom, native_decide or unsafe declaration; this is a static audit, without replaying Lean here. The explorer independently checks all displayed finite representation counts in both index domains. The other A160324 assertions, including square–pentagonal–hexagonal universality and the version allowing an extra remainder, remain outside this result.',
+      credit: 'Jensen Kohlmeyer and Liam Kruer. The manuscript credits OpenAI Codex assistance in mathematical exploration, construction of the counterexample family, proof development, Lean formalization, and manuscript preparation; the human authors retain responsibility for final review and submission.',
+      paper: 'sun-conjecture-5.pdf', formal: 'SunConjecture5.lean',
+      certificate: 'verify_sun5.py', model: 'sun5',
+      repository: 'https://github.com/google-deepmind/formal-conjectures/blob/89294ea02bd7cd678d59984add52cb4baef3dbf4/FormalConjectures/OEIS/160324.lean'
     }
   );
 })();
