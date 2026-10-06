@@ -61,6 +61,48 @@
     },
     bala1: (state = {}) => residuePlot(state, false),
     bala2: (state = {}) => residuePlot(state, true),
+    wong235893(state = {}) {
+      const row = find(data.wong.stages, 'stage', state.stage, 3), points = [];
+      const X = t => -1.28 + 2.56 * t;
+      const rational = pair => pair[0] / pair[1];
+      for (let i = 0; i <= 64; i++) points.push(dot(X(i / 64), .82, gold, 1.65));
+      const inverseArrow = (a, b) => {
+        for (let i = 0; i <= 12; i++) {
+          const t = i / 12;
+          points.push(dot(a[0] + (b[0] - a[0]) * t,
+                          a[1] + (b[1] - a[1]) * t, teal, 1.2));
+        }
+      };
+      inverseArrow([0, .63], [0, .28]);
+      inverseArrow([0, .28], [-.09, .38]);
+      inverseArrow([0, .28], [.09, .38]);
+      const labels = [label('connected arc A', 0, 1.13, 0), label('f⁻¹', .29, .48, 0)];
+      for (const level of data.wong.stages.filter(level => level.stage <= row.stage)) {
+        const y = row.stage === 1 ? -.62 : .10 - .72 * (level.stage - 1) / (row.stage - 1);
+        for (const [left, right] of level.intervals) {
+          const a = rational(left), b = rational(right);
+          const samples = Math.max(1, Math.ceil(64 * (b - a)));
+          for (let i = 0; i <= samples; i++) {
+            points.push(dot(X(a + (b - a) * i / samples), y, teal,
+                            level.stage === row.stage ? 1.8 : 1.1));
+          }
+        }
+        labels.push(label(String(level.stage), -1.52, y, 4));
+      }
+      for (const [t, text] of [[.25, '1/4'], [.75, '3/4']]) {
+        points.push(dot(X(t), -.62, copper, 4.5));
+        connect(points, [X(t), -.69], [X(t), -.81]);
+        labels.push(label(text, X(t), -.96, 0));
+      }
+      for (let i = -3; i <= 3; i++) {
+        points.push(dot(i * .012, -.62 + i * .012, dim, 1),
+                    dot(i * .012, -.62 - i * .012, dim, 1));
+      }
+      labels.push(label('1/2 ∉ C₀', 0, -.96, 0));
+      const total = row.totalLength.join('/');
+      return {points, labels, flat: true,
+        note: `Stage ${row.stage}: ${row.intervals.length} closed intervals, each of length 1/${3 ** row.stage}; total length ${total}. The copper witnesses 1/4 and 3/4 belong to C₀, while 1/2 lies in the removed middle third. Each finite enclosure contains C₀; the full counterexample requires the paper’s construction.`};
+    },
     sun5(state = {}) {
       const row = find(data.sun.rows, 'n', state.exception, 18), points = [];
       const integers = state.indices === 'integer';
@@ -156,6 +198,11 @@
     ]),
     bala1: () => select('prime', 'Eligible prime p', primeOptions),
     bala2: () => select('prime', 'Eligible prime p', primeOptions),
+    wong235893: () => select('stage', 'Cantor stage', [
+      [3, '3 · 8 intervals'], [1, '1 · 2 intervals'],
+      [2, '2 · 4 intervals'], [4, '4 · 16 intervals'],
+      [5, '5 · 32 intervals']
+    ]),
     sun5: () => select('exception', 'Exception n',
       data.sun.rows.map(row => [row.n, `${row.n} · T = ${row.t}`])) +
       select('indices', 'Indices', [['natural', 'Nonnegative integers'], ['integer', 'All integers']]),

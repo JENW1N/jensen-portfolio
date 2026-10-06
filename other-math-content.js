@@ -138,6 +138,23 @@
       paper: 'sun-conjecture-5.pdf', formal: 'SunConjecture5.lean',
       certificate: 'verify_sun5.py', model: 'sun5',
       repository: 'https://github.com/google-deepmind/formal-conjectures/blob/89294ea02bd7cd678d59984add52cb4baef3dbf4/FormalConjectures/OEIS/160324.lean'
+    },
+    {
+      id: 'wong-235893', group: 'other', order: 8, number: 'WG',
+      title: 'Wong: connectedness in one direction',
+      subtitle: 'Willie Wong · MathOverflow 235893 · Darboux bijections',
+      type: 'Planar counterexample',
+      visualTitle: 'A connected arc, a Cantor preimage',
+      caption: 'Gold represents the connected arc A. Teal rows show successive finite Cantor enclosures; the lowest row is the selected stage. Copper marks 1/4 and 3/4; the dim cross marks 1/2 outside C₀. The rows converge to the Cantor preimage C₀.',
+      headline: 'Connectedness need not survive the inverse.',
+      result: 'The manuscript constructs a bijection f of the Euclidean plane that sends every connected subset to a connected subset. Its inverse sends a compact nondegenerate arc A to the middle-thirds Cantor set C₀ in [0, 1] × {0}, which is disconnected. This refutes the universal assertion in Wong’s connectedness-preserving bijection problem.',
+      equation: 'f : ℝ<sup>2</sup> ≃ ℝ<sup>2</sup> &nbsp; · &nbsp; f preserves connectedness<br>f<sup>−1</sup>(A) = C<sub>0</sub> &nbsp; · &nbsp; A connected, C<sub>0</sub> disconnected',
+      explanation: 'Ambient shears build an open tube whose whole cross-sections recur near every point of its complement. Colored subarcs of a retained boundary ray supply disjoint dense connected sets. A prescribed bijection on the singular source ray sends a Cantor set onto the bottom arc and ensures that every nondegenerate source interval has connected image. Explicit slit-plane coordinates handle the rest of the plane. The recurrent-level separation lemma proves preservation for arbitrary connected sets, without a compactness or path assumption. Finally, the Cantor preimage of the connected bottom arc witnesses the inverse’s failure. Source: Theorem 1.1 and Sections 2–8.',
+      scope: 'The exact Lean target is Wong235893.wong235893_repository_answer: False ↔ the universal assertion in Mathoverflow235893.mathoverflow_235893. The unconditional witness is Wong235893.wongCounterexample; companion theorems prove forward preservation, inverse failure, and a compact nontrivial connected arc with Cantor preimage. The supplied source compares the original declaration’s type without using its admitted proof and includes a namespace-wide audit allowing only propext, Classical.choice, and Quot.sound. No admitted proof, custom axiom, native_decide or unsafe declaration was found in the supplied source. Section 8 reports checking with Lean 4.33.1, Mathlib 0df444a and Formal Conjectures 89294ea; this portfolio does not replay Lean. The dimension-two construction refutes the universal assertion, without claiming a construction in every higher dimension. The explorer checks finite Cantor enclosures and the rational separation witnesses; it does not implement the noncomputable planar bijection.',
+      credit: 'Jensen Kohlmeyer and Liam Kruer. The manuscript attributes the recurrent-tube and colored-subarc strategy to L. Peter and the singular-ray interval-density device to Gro-Tsen, and makes no priority claim for those ideas. Its contribution is the explicit planar implementation by ambient shears and the reported Lean verification of the exact repository statement. OpenAI Codex assisted with mathematical development, manuscript drafting, and Lean formalization.',
+      paper: 'wong-235893.pdf', formal: 'Wong235893.lean',
+      certificate: 'verify_wong235893.py', model: 'wong235893',
+      repository: 'https://github.com/google-deepmind/formal-conjectures/blob/89294ea02bd7cd678d59984add52cb4baef3dbf4/FormalConjectures/Mathoverflow/235893.lean'
     }
   );
 })();
