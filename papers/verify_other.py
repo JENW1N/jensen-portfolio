@@ -14,6 +14,7 @@ from verify_a105720 import is_prime_trial, prime_stats
 from verify_sun5 import sun_examples
 from verify_wong235893 import wong_examples
 from verify_dillies_vc2 import dillies_examples
+from verify_bala_a141057 import bala_a141057_examples
 
 
 def factorization(n):
@@ -266,7 +267,7 @@ def certificate():
     return dict(ordowski=ordowski, bala=bala, products=products,
                 wilson=wilson_examples(), sauras=sauras_examples(),
                 matchstick=matchstick_examples(), sun=sun_examples(), wong=wong_examples(),
-                dillies=dillies_examples())
+                dillies=dillies_examples(), balaA141057=bala_a141057_examples())
 
 
 if __name__ == '__main__':
@@ -284,4 +285,5 @@ if __name__ == '__main__':
           'four matchstick square sums including the full large prime-prefix certificate, '
           'eight Sun polygonal exceptions with 63-value windows in both index domains, '
           'five Wong Cantor enclosures with exact rational separation witnesses, '
-          'and the Dillies masks and two exact four-strip illustrations.')
+          'the Dillies masks and two exact four-strip illustrations, '
+          'and fourteen signed A141057 congruences with exhaustive coefficient checks.')

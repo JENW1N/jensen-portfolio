@@ -61,6 +61,31 @@
     },
     bala1: (state = {}) => residuePlot(state, false),
     bala2: (state = {}) => residuePlot(state, true),
+    balaA141057(state = {}) {
+      const sign = state.sign === '1' ? 1 : -1;
+      const selected = Number(state.example) || 1;
+      const row = data.balaA141057.rows.find(r => r.case === selected && r.sign === sign);
+      const points = [], retained = [], maximum = Math.abs(row.large);
+      const X = j => -1.12 + 2.24 * j / maximum;
+      const Y = ell => -.86 + 1.72 * ell / maximum;
+      for (let j = 0; j <= maximum; j++) {
+        for (let ell = 0; ell <= maximum - j; ell++) {
+          const onGrid = j % row.p === 0 && ell % row.p === 0;
+          const point = dot(X(j), Y(ell), onGrid ? gold : copper,
+                            onGrid ? (maximum > 25 ? 3.7 : 5) : (maximum > 25 ? 1.3 : 2.1));
+          (onGrid ? retained : points).push(point);
+        }
+      }
+      points.push(...retained);
+      const signed = n => n < 0 ? '−' + Math.abs(n) : String(n);
+      const extra = row.strongModulus > row.modulus
+        ? ` The stronger paper modulus is ${row.strongModulus}, with common residue ${row.strongResidue}.` : '';
+      return {points, flat: true, fit: {width: 3.4, height: 3.2}, labels: [
+        label(`j + ℓ ≤ ${maximum}`, 0, 1.17),
+        label('(0, 0)', -1.03, -1.13, -8), label(`j = ${maximum}`, 1.03, -1.13, -8),
+        label(`ℓ = ${maximum}`, -1.03, 1.02)
+      ], note: `p = ${row.p}, n = ${signed(row.n)}, r = ${row.r}: a(${signed(row.large)}) ≡ a(${signed(row.small)}) ≡ ${row.residue} (mod ${row.modulus}). Of ${row.pointCount} index pairs, ${row.offGridCount} copper terms vanish and ${row.onGridCount} gold terms match the smaller triangle. Every displayed coefficient was checked exactly.${extra}`};
+    },
     dilliesVC2(state = {}) {
       const points = [], labels = [];
       if (state.view === 'patterns') {
@@ -251,6 +276,12 @@
     ]),
     bala1: () => select('prime', 'Eligible prime p', primeOptions),
     bala2: () => select('prime', 'Eligible prime p', primeOptions),
+    balaA141057: () => select('example', 'Example', [
+      [1, 'p = 5 · |n| = 1 · r = 1'], [2, 'p = 5 · |n| = 2 · r = 1'],
+      [3, 'p = 5 · |n| = 5 · r = 1'], [4, 'p = 5 · |n| = 1 · r = 2'],
+      [5, 'p = 5 · |n| = 2 · r = 2'], [6, 'p = 7 · |n| = 1 · r = 1'],
+      [7, 'p = 7 · |n| = 1 · r = 2']
+    ]) + select('sign', 'Index sign', [['-1', 'Negative'], ['1', 'Positive']]),
     dilliesVC2: () => select('view', 'View', [
       ['1', 'Four strips · 1'], ['2', 'Four strips · 2'], ['patterns', 'Two masks']
     ]),

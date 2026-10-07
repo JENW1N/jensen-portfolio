@@ -172,6 +172,23 @@
       paper: 'dillies-convex-vc2.pdf', formal: 'DilliesConvexVC2Conjecture.lean',
       certificate: 'verify_dillies_vc2.py', model: 'dilliesVC2',
       repository: 'https://github.com/google-deepmind/formal-conjectures/blob/2f1d3aedc932b94d215d0ac915ae56d57da13408/FormalConjectures/Other/VCDimConvex.lean'
+    },
+    {
+      id: 'bala-a141057', group: 'other', order: 10, number: 'Bℤ',
+      title: 'Bala A141057: congruences at integer indices',
+      subtitle: 'Peter Bala · OEIS A141057 · signed binomial sums',
+      type: 'Supercongruence',
+      visualTitle: 'A smaller sum inside the p-grid',
+      caption: 'Each dot is one pair (j, ℓ) with j + ℓ ≤ |npʳ|. Copper terms vanish modulo p³ʳ; gold terms have both indices divisible by p and match the smaller sum after division by p. The verifier also checks the stronger paper modulus. Axes are linear; dot colors and sizes mark the two classes, not coefficient magnitudes. Negative indices use the finite cutoff |N|.',
+      headline: 'The congruence survives negative indices.',
+      result: 'For nonnegative N, a(N) counts Abelian cubes of length 3N over a three-letter alphabet: three words with the same letter multiplicities. Extend its binomial sum to negative integers using generalized binomial coefficients and the finite upper limit |N|. The manuscript proves a(npʳ) ≡ a(npʳ⁻¹) modulo p³ʳ for every nonzero integer n, prime p ≥ 5 and r ≥ 1, including p dividing n.',
+      equation: 'a(np<sup>r</sup>) ≡ a(np<sup>r−1</sup>)<br>(mod p<sup>3r</sup>)<br>n ∈ ℤ ∖ {0}, p ≥ 5 prime, r ≥ 1',
+      explanation: 'Reindex the nested sum by T_N(j, ℓ) = binom(N, j + ℓ) binom(j + ℓ, j). For N = −m, this coefficient is (−1)ʲ⁺ˡ m/(m + j + ℓ) times the ordinary multinomial M(m, j, ℓ). Under simultaneous dilation by the odd prime p, the sign and rational factor cancel exactly. An elementary multinomial scaling congruence and integral index-multiplied identities then control the valuations. Off the p-grid, cubed coefficients vanish; on it, they match the smaller triangle. The paper proves a coefficientwise polynomial congruence for all powers q ≥ 3, yielding the stronger scalar modulus p^(3(v_p(n) + r)). Source: Theorem 1.1, Lemmas 2.1 and 3.1–3.2, and Theorem 4.1.',
+      scope: 'The supplied theorem BalaA141057.integer_supercongruence has the written statement of OeisA141057.conjecture2, using the source definition aInt, nonzero integer n, prime p ≥ 5 and r ≥ 1. The public declaration was inspected at revision 89294ea02bd7cd678d59984add52cb4baef3dbf4. The file imports that module for its definitions, reproduces and adapts Epoch Research’s prior positive-index proof in PriorPositive, and proves the negative case separately; it does not invoke the repository’s admitted conjectures as proof premises. Its trailing commands compare the final type with conjecture2 and reject dependencies beyond propext, Classical.choice and Quot.sound. Section 5 reports successful Lean 4.33.1 checking, exact type agreement and those standard axioms. No admissions, custom axioms, native_decide or unsafe declarations were found in the supplied source; these are static observations, and Lean was not replayed here. The formal target is the scalar modulus p³ʳ. The stronger modulus and general coefficientwise q ≥ 3 theorem are mathematical results in the paper. No claim for p = 2 or 3, or an infinite continuation of the negative sum, is made. The explorer independently checks fourteen signed examples through |N| = 50, including p dividing n and r = 2; it does not reproduce the manuscript’s larger computational report or establish the unrestricted theorem.',
+      credit: 'Jensen Kohlmeyer and Liam Kruer. Peter Bala proposed the conjecture in April 2022. Epoch Research’s published positive-index Lean proof, revision f02efd9a8c5fc6a735d2a90c33e24f7278ce0ffc, is prior work and is reproduced and adapted with attribution in the supplied file. The manuscript credits OpenAI Codex assistance with exploration, the signed-index argument, exact computations, Lean formalization and manuscript preparation. It makes no publication-priority claim for the negative-index extension.',
+      paper: 'bala-a141057-supercongruence.pdf', formal: 'BalaA141057Conjecture.lean',
+      certificate: 'verify_bala_a141057.py', model: 'balaA141057',
+      repository: 'https://github.com/google-deepmind/formal-conjectures/blob/89294ea02bd7cd678d59984add52cb4baef3dbf4/FormalConjectures/OEIS/141057.lean'
     }
   );
 })();

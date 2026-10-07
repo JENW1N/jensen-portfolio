@@ -28,7 +28,8 @@
     'triangular-matchstick-prime-sums':{scope:'One square-valued counterexample at n = 111008771. No classification or infinitude of square terms is claimed.',status:'Uses native_decide · Lean not replayed here'},
     'sun-5':{scope:'The eventual assertion fails at m = 33, even with integer indices. The finite explorer does not establish infinitude; other A160324 conjectures remain outside this result.'},
     'wong-235893':{scope:'A dimension-two counterexample refutes the universal assertion. The figure shows finite Cantor enclosures, rather than the noncomputable planar bijection.'},
-    'dillies-convex-vc2':{scope:'The additive VC₂ bound in ℝ³ applies to every convex set. The displayed masks and rational normal coordinates illustrate the finite obstruction.'}
+    'dillies-convex-vc2':{scope:'The additive VC₂ bound in ℝ³ applies to every convex set. The displayed masks and rational normal coordinates illustrate the finite obstruction.'},
+    'bala-a141057':{scope:'The exact scalar congruence for every nonzero integer n and prime p ≥ 5. The stronger modulus and polynomial theorem are paper results; the positive-index Lean proof is credited prior work.'}
   };
   window.MathPresentation={notes,selected:[
     {id:'erdos-108',number:'108',field:'Graph theory',title:'A limit to high-girth subgraphs.',description:'Graphs of arbitrarily high chromatic number whose four-cycle-free subgraphs are six-colorable.',status:'Lean verified on Conjectures.io',recognition:'https://www.erdosproblems.com/forum/thread/108/proof-claims',report:report108+'#verification-report',reportLabel:'Lean verification'},
