@@ -27,7 +27,8 @@
     'sauras-altuzarra-1':{scope:'An exact denominator formula under p > 3 and both primality hypotheses. Infinitely many qualifying primes are not claimed.'},
     'triangular-matchstick-prime-sums':{scope:'One square-valued counterexample at n = 111008771. No classification or infinitude of square terms is claimed.',status:'Uses native_decide · Lean not replayed here'},
     'sun-5':{scope:'The eventual assertion fails at m = 33, even with integer indices. The finite explorer does not establish infinitude; other A160324 conjectures remain outside this result.'},
-    'wong-235893':{scope:'A dimension-two counterexample refutes the universal assertion. The figure shows finite Cantor enclosures, rather than the noncomputable planar bijection.'}
+    'wong-235893':{scope:'A dimension-two counterexample refutes the universal assertion. The figure shows finite Cantor enclosures, rather than the noncomputable planar bijection.'},
+    'dillies-convex-vc2':{scope:'The additive VC₂ bound in ℝ³ applies to every convex set. The displayed masks and rational normal coordinates illustrate the finite obstruction.'}
   };
   window.MathPresentation={notes,selected:[
     {id:'erdos-108',number:'108',field:'Graph theory',title:'A limit to high-girth subgraphs.',description:'Graphs of arbitrarily high chromatic number whose four-cycle-free subgraphs are six-colorable.',status:'Lean verified on Conjectures.io',recognition:'https://www.erdosproblems.com/forum/thread/108/proof-claims',report:report108+'#verification-report',reportLabel:'Lean verification'},

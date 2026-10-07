@@ -61,6 +61,59 @@
     },
     bala1: (state = {}) => residuePlot(state, false),
     bala2: (state = {}) => residuePlot(state, true),
+    dilliesVC2(state = {}) {
+      const points = [], labels = [];
+      if (state.view === 'patterns') {
+        for (const [name, center] of [['S', -.92], ['T', .92]]) {
+          const mask = data.dillies.patterns[name];
+          labels.push(label(name, center, 1.08, 0));
+          for (let index = 0; index < 9; index++) {
+            const x = center + (index % 3 - 1) * .32;
+            const y = .62 - Math.floor(index / 3) * .46;
+            points.push(dot(x, y, mask[index] ? gold : copper, mask[index] ? 5 : 7));
+            labels.push(label(String(index), x, y, 22));
+          }
+          labels.push(label(name === 'S' ? '0, 1 out' : '5, 8 out', center, -.96, 0));
+        }
+        return {points, labels, flat: true,
+          note: `S = [001; 111; 111], T = [111; 110; 110]. Each mask includes seven cells. The indices are 3i + j, not spatial coordinates. After the paper’s normal-form reduction, both masks cannot come from translations of one convex set. Full shattering would require all ${data.dillies.allPatternCount} masks; these two finish the obstruction after nine single-cell omissions force the normal form.`};
+      }
+      const row = find(data.dillies.layouts, 'layout', state.view, 1);
+      const rational = pair => pair[0] / pair[1];
+      const text = pair => pair[1] === 1 ? String(pair[0]) : pair.join('/');
+      const X = x => (x - .5) * 1.25, Y = y => (y - .5) * 1.25;
+      const stroke = (a, b, color = dim, size = .7) => {
+        const count = Math.max(1, Math.ceil(Math.hypot(b[0] - a[0], b[1] - a[1]) * 38));
+        for (let i = 0; i <= count; i++) {
+          const t = i / count;
+          points.push(dot(X(a[0] + (b[0] - a[0]) * t),
+                          Y(a[1] + (b[1] - a[1]) * t), color, size));
+        }
+      };
+      stroke([0, 0], [1, 0]); stroke([1, 0], [1, 1]);
+      stroke([1, 1], [0, 1]); stroke([0, 1], [0, 0]);
+      stroke([-.3, 0], [1.7, 0]); stroke([0, -.3], [0, 1.7]);
+      const nodes = row.points.map(point => point.map(rational));
+      stroke(nodes[0], nodes[1], gold, 1);
+      stroke(nodes[2], nodes[3], copper, 1);
+      for (let i = 0; i < nodes.length; i++) {
+        const [x, y] = nodes[i];
+        points.push(dot(X(x), Y(y), i < 2 ? gold : copper, 5));
+        const name = ['N₀ +', 'N₁ +', 'N₅ −', 'N₈ −'][i];
+        labels.push(label(name, X(x) + (i === 2 ? .23 : i === 3 ? -.23 : 0),
+                          Y(y), i < 2 ? -18 : -13));
+      }
+      const [qx, qy] = row.intersection.map(rational);
+      points.push(dot(X(qx), Y(qy), teal, 5));
+      labels.push(label('q', X(qx) + .17, Y(qy) + .09, 0),
+                  label('0', X(0) - .12, Y(0) - .14, 0),
+                  label('1', X(1), Y(0) - .17, 0),
+                  label('1', X(0) - .17, Y(1), 0),
+                  label('ξ', X(1.7) + .10, Y(0), 4),
+                  label('η', X(0), Y(1.7) + .12, 0));
+      return {points, labels, flat: true, fit: {width: 4, height: 4},
+        note: `Layout ${row.layout}: q = (${row.intersection.map(text).join(', ')}). It is ${text(row.weights[0])} of the way from N₀ to N₁ and ${text(row.weights[1])} from N₅ to N₈. The required signs would make the same affine value ℓ(q) both positive and negative. These chosen rational coordinates illustrate Lemma 4.1; its proof covers all four-strip configurations.`};
+    },
     wong235893(state = {}) {
       const row = find(data.wong.stages, 'stage', state.stage, 3), points = [];
       const X = t => -1.28 + 2.56 * t;
@@ -198,6 +251,9 @@
     ]),
     bala1: () => select('prime', 'Eligible prime p', primeOptions),
     bala2: () => select('prime', 'Eligible prime p', primeOptions),
+    dilliesVC2: () => select('view', 'View', [
+      ['1', 'Four strips · 1'], ['2', 'Four strips · 2'], ['patterns', 'Two masks']
+    ]),
     wong235893: () => select('stage', 'Cantor stage', [
       [3, '3 · 8 intervals'], [1, '1 · 2 intervals'],
       [2, '2 · 4 intervals'], [4, '4 · 16 intervals'],

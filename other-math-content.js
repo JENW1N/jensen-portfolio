@@ -155,6 +155,23 @@
       paper: 'wong-235893.pdf', formal: 'Wong235893.lean',
       certificate: 'verify_wong235893.py', model: 'wong235893',
       repository: 'https://github.com/google-deepmind/formal-conjectures/blob/89294ea02bd7cd678d59984add52cb4baef3dbf4/FormalConjectures/Mathoverflow/235893.lean'
+    },
+    {
+      id: 'dillies-convex-vc2', group: 'other', order: 9, number: 'D2',
+      title: 'Dillies: the convex VC₂ bound in ℝ³',
+      subtitle: 'Yaël Dillies · additive VC dimension · convex geometry',
+      type: 'Dimension bound',
+      visualTitle: 'Two patterns that cannot coexist',
+      caption: 'In the membership masks, gold means included and copper means excluded. In the normal plane, those colors mark the required positive and negative values of one affine function. Teal marks the shared crossing. Masks show cell indices; the normal coordinates are exact illustrative choices for Lemma 4.1.',
+      headline: 'A 3 × 3 additive array cannot be shattered.',
+      result: 'The manuscript proves that every convex subset C of ℝ³ has additive VC₂ dimension at most two. For any triples a₀, a₁, a₂ and b₀, b₁, b₂, translating the same convex set cannot realize all 512 membership patterns on the nine sums aᵢ + bⱼ. The result applies to arbitrary convex sets, including open and unbounded sets.',
+      equation: 'VC<sub>2</sub><sup>add</sup>(C) ≤ 2<br>C ⊆ ℝ<sup>3</sup> convex<br>X<sub>3i+j</sub> = a<sub>i</sub> + b<sub>j</sub>',
+      explanation: 'The nine patterns omitting one cell force every sum to be exposed and put the summand triangles in a canonical normal form. Two further patterns, S omitting cells 0 and 1 and T omitting cells 5 and 8, would supply four strictly separating functionals. Positive normalization places them below, above, right and left of a unit square. Evaluating the translation difference gives one affine function that must be positive at the bottom and top normals and negative at the other two. The crossing segments make those signs incompatible. Separation uses the finite included points’ compact convex hull, so the ambient convex set needs no closedness or boundedness hypothesis. Source: Theorem 1.2, Proposition 3.4 and Section 4.',
+      scope: 'The supplied Lean target is VCDimConvex.hasAddVCNDimAtMost_two_two_of_convex_r3, with the statement Convex ℝ C → HasAddVCNDimAtMost C 2 2 for C : Set ℝ³. It imports the additive VC definition and Euclidean-space notation, without importing or invoking the repository’s admitted conjecture proof. The written statement agrees with the public declaration inspected at revision 2f1d3aedc932b94d215d0ac915ae56d57da13408; this is a source comparison, not a kernel type check. Sections 5–6 report Lean 4.33.1 checking with Mathlib 0df444a and Formal Conjectures 8432eac, and only propext, Classical.choice, and Quot.sound. That reported Formal Conjectures revision was unavailable on public GitHub when this entry was added, so the source link uses the inspected public revision. No admitted proof, custom axiom, native_decide or unsafe declaration was found in the supplied file; Lean was not replayed here. The result concerns additive VC₂ dimension, not an upper bound on ordinary VC dimension or a general sharp bound in all dimensions. The lower-bound example cited in the paper is separate prior work. The explorer checks the displayed masks and two rational strip layouts; the general proof remains in the paper and Lean source.',
+      credit: 'Jensen Kohlmeyer and Liam Kruer. The conjecture is attributed to Yaël Dillies. The manuscript cites Kenta Kitamura’s earlier lower-bound example and general finite bound as prior work, and credits OpenAI Codex assistance with exploratory computations, proof development, Lean formalization, and manuscript preparation.',
+      paper: 'dillies-convex-vc2.pdf', formal: 'DilliesConvexVC2Conjecture.lean',
+      certificate: 'verify_dillies_vc2.py', model: 'dilliesVC2',
+      repository: 'https://github.com/google-deepmind/formal-conjectures/blob/2f1d3aedc932b94d215d0ac915ae56d57da13408/FormalConjectures/Other/VCDimConvex.lean'
     }
   );
 })();
