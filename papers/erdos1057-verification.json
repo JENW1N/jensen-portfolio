@@ -1,0 +1,35 @@
+{
+  "description": "Preserved author-side audit evidence. This portfolio did not replay Lean. The source extraction record binds the supplied single-file export to the audited 320-module snapshot. This is not independent acceptance.",
+  "source_file": "Erdos1057.lean",
+  "source_sha256": "8819d40f238102fe48516a1a9995921aa397f2d805abc32f6cf27ad4b933ec0c",
+  "original_audit_receipt_sha256": "0fcdb62af156ce68fe7b87e6cc411063898bf470b006ee2cdeecf08b31f9c826",
+  "audit": {
+    "status": "passed",
+    "module_count": 320,
+    "whole_target_audit_passed": true,
+    "exact_target_checked": true,
+    "source_policy_checked": false,
+    "submission_ready": false,
+    "started_at": "2026-10-08T16:42:39.883475+00:00",
+    "completed_at": "2026-10-08T16:44:16.742777+00:00",
+    "snapshot_lock_sha256": "0f0ee393d8024ecd7b3ebf23889d7bb5bef3833328899cd51ba7cb2fbc213108"
+  },
+  "result": {
+    "status": "passed",
+    "full_current_proof_validated": true,
+    "exact_target_checked": true,
+    "artifact_copy_only": true,
+    "submission_ready": false
+  },
+  "extraction": {
+    "method": "Byte comparison to extracted owner-audited source snapshot; no Lean invoked",
+    "all_match": true,
+    "module_count": 320,
+    "standalone_candidate_sha256": "8819d40f238102fe48516a1a9995921aa397f2d805abc32f6cf27ad4b933ec0c",
+    "checked_utc": "2026-10-08T18:28:29.140852+00:00",
+    "source_lock_sha256": "0f0ee393d8024ecd7b3ebf23889d7bb5bef3833328899cd51ba7cb2fbc213108"
+  },
+  "reported_toolchain": "Lean 4.35.0-rc2; kernel trust level zero; standard axioms only (manuscript report)",
+  "repository": "https://github.com/JENW1N/erdos1057-lean/tree/55fe0f1cd4d8e63b417eb122067ab3e307b39f32",
+  "portfolio_independent_lean_replay": false
+}
