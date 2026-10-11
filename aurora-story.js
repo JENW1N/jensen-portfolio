@@ -12,7 +12,7 @@
   ]) + refs([['final-report', 'Final report · §5.1, p. 12'], ['january-proposal', 'Original performance targets']]));
   put('mechanism-notes', paragraphs([
     'The custom arm export contains five articulated arm joints. The laundry configuration adds a claw actuator, accounting for the six-servo description per arm in the report. Structural drawings document the braced links, servo housings, base, and tool connection.',
-    'The interactive pair combines the original arm and paddle meshes with the recovered Fusion claw geometry. The claw is positioned at the wrist flange for this illustration. Display poses, lighting, and movement are presentation choices; the physical demonstration hardware is shown in the photographs.'
+    'The interactive pair combines the original arm and paddle meshes with the saved Fusion claw assembly. Its jaws, wrist connector, and servos retain the recovered assembly arrangement. Display poses, lighting, and movement are presentation choices; the physical demonstration hardware is shown in the photographs.'
   ]) + refs([['final-report', 'Final report · Appendices A.1–A.2'], ['cad-export', 'Original CAD geometry']]));
   put('control-notes', paragraphs([
     'The reported observation combines three 320 × 240 camera images with a twelve-value joint-position vector. The report describes 80 demonstrations, 100,000 training steps, and a 30 Hz execution loop. These figures are attributed to the project report.',

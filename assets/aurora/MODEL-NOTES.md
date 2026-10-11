@@ -2,27 +2,38 @@
 
 ## Paired surface viewer
 
-The current `aurora-cad.js` surface viewer renders two independently posed arms.
-Both retain the five moving axes of the recovered URDF. `pair-manifest.json`
-and `pair-meshes.bin` contain the original twelve paddle-arm meshes and three
-authentic claw bodies from the recovered Fusion print exports: **Claw v6**
-(fixed jaw and servo cage) and **Claw Gripper v7** (moving jaw). Each source
-file's SHA-256 is recorded alongside its mesh. Smoothing splits face indexing
-at creases; every source triangle is preserved. Float32 conversion changes
-coordinates by at most 0.000000030 meters.
+The current `aurora-cad.js` surface viewer pairs the original paddle-arm export
+with the recovered laundry claw. `pair-manifest.json` and `pair-meshes.bin`
+contain the original URDF meshes and the authentic **Claw v6**, **Claw Gripper
+v7**, and **Arm Claw Connector v6** print geometry. The two claw-end servo
+instances use the original matching servo STEP geometry. Source filenames,
+SHA-256 values, transforms, and geometry counts are recorded in the manifest.
+Smoothing splits face indexing at creases without changing the part shapes.
+The pair contains 18 unique meshes and 365,474 source triangles. The servo
+geometry is stored once and instanced at the two recovered tool positions.
 
-The claw bodies' display mounting pose is reconstructed at the original URDF
-wrist flange. It is an illustrative assembly placement, not a recovered Fusion
-mate or a measurement of the demonstration rig. Claw articulation is not
-animated: the five original arm joints carry the tool as a rigid assembly.
-The original claw geometry is never replaced by a generic claw primitive.
+The claw's relative assembly arrangement comes from saved Fusion component
+placements, including the final gripper transform override, connector, and
+both servos. It was checked against the original saved assembly preview.
+The servo STEP and native Fusion housing coordinates share an origin and
+axes after the centimeter-to-millimeter unit conversion; no recentering is
+applied to that source.
 
-The paired viewer uses an authored eighteen-second loop with slow, small joint
-motion. It is not a recorded hardware demonstration, trained-policy output, or
-collision-checked trajectory. The motion amplitudes are presentation choices,
-not hardware limits. Matte ivory, graphite and copper surface colors, crease
-lines, and contact shadows are also presentation choices. Its WebGL renderer
-uses no network dependencies.
+The recovered tool is attached through a shared distal-arm coordinate frame.
+A rigid correspondence between the original URDF link and the saved Testing
+assembly matches 7,928 mesh vertices within 0.001 mm. The saved Final Assembly
+and Testing Arm Section 2 placements then transfer the original tool mounting
+arrangement into the URDF frame. This replaces the earlier guessed mounting
+rotation. The two arm exports contain small tessellation/revision differences;
+the whole displayed arm is not claimed to be a new native Fusion export.
+
+The display pose, motion, camera, matte ivory/graphite/copper colors, crease
+lines, and contact shadows are presentation choices. Any movement shown is
+authored illustration, not a recorded demonstration, trained-policy output,
+collision-checked trajectory, or statement of hardware limits. The claw jaw
+and left arm are held fixed; the paddle arm retains its illustrative joint
+motion. Both can be inspected by rotating the view. The WebGL renderer uses
+no network dependencies.
 
 ## Legacy single-paddle asset
 

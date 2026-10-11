@@ -1,9 +1,11 @@
 /* AURORA — the recovered claw and paddle CAD, posed as an illustrative pair.
- * Exact source surfaces; independent URDF forward kinematics for each arm.
+ * Exact source surfaces and recovered claw placement; illustrative paddle motion.
  */
 (() => {
   'use strict';
-  const base=new URL('assets/aurora/',document.currentScript?.src||location.href);
+  const scriptURL=new URL(document.currentScript?.src||location.href);
+  const base=new URL('assets/aurora/',scriptURL);
+  const assetURL=(name,version)=>{const url=new URL(name,base);if(version)url.searchParams.set('v',version);return url;};
   const sessions=new WeakMap();let assets;
   const identity=()=>[1,0,0,0,0,1,0,0,0,0,1,0,0,0,0,1];
   const rows=a=>a[0].map((_,i)=>a.map(row=>row[i])).flat();
@@ -15,8 +17,8 @@
 
   async function load(){
     if(!assets)assets=(async()=>{
-      const r=await fetch(new URL('pair-manifest.json',base));if(!r.ok)throw Error('CAD manifest unavailable');const data=await r.json();
-      const response=await fetch(new URL(data.binary,base));if(!response.ok)throw Error('CAD geometry unavailable');const binary=await response.arrayBuffer();
+      const r=await fetch(assetURL('pair-manifest.json',scriptURL.searchParams.get('v')));if(!r.ok)throw Error('CAD manifest unavailable');const data=await r.json();
+      const response=await fetch(assetURL(data.binary,data.binarySha256||scriptURL.searchParams.get('v')));if(!response.ok)throw Error('CAD geometry unavailable');const binary=await response.arrayBuffer();
       if(binary.byteLength!==data.binaryBytes)throw Error('Incomplete CAD geometry');
       const section=s=>new ({'<f4':Float32Array,'<i2':Int16Array,'<u4':Uint32Array}[s.type])(binary,s.byteOffset,s.length);
       data.geometries.forEach(g=>{g.vertices=section(g.positions);g.normalValues=section(g.normals);g.elements=section(g.indices);g.edgeValues=section(g.edges);g.corners=corners(g.bounds);});
@@ -35,7 +37,7 @@
       const angles=arm===0?[.10,.18,.25,-.05,.08]:[-.12,.05,.08,.04,-.20];
       const amplitude=[.035,.045,.055,.045,.06];
       const moving=data.rig.joints.filter(j=>j.type!=='fixed');
-      const values=new Map(moving.map((j,i)=>[j.name,angles[i]+Math.sin(phase+i*.7)*amplitude[i]]));
+      const values=new Map(moving.map((j,i)=>[j.name,angles[i]+(arm===0&&data.clawStatic?0:Math.sin(phase+i*.7)*amplitude[i])]));
       // A second rigid placement changes the composition, never the link shape.
       const placement=mul(at(...placements(narrow)[arm]),rotation([0,1,0],arm===0?.04:Math.PI+.05));
       const cache=new Map([[data.rig.rootLink,mul(placement,data.rig.conversion)]]);
@@ -114,7 +116,7 @@
 
   class Viewer{
     constructor(el,data){
-      this.el=el;this.data=data;this.time=0;this.yaw=.30;this.pitch=.24;this.frame=0;this.last=0;this.visible=true;this.life=new AbortController();this.motion=matchMedia('(prefers-reduced-motion: reduce)');this.wantsPlay=!this.motion.matches;
+      this.el=el;this.data=data;this.time=0;this.yaw=-.50;this.pitch=.56;this.frame=0;this.last=0;this.visible=true;this.life=new AbortController();this.motion=matchMedia('(prefers-reduced-motion: reduce)');this.wantsPlay=!this.motion.matches;
       styles();el.classList.add('aurora-cad-stage');
       const canvas=document.createElement('canvas');canvas.className='aurora-cad-canvas';canvas.tabIndex=0;canvas.setAttribute('role','img');canvas.setAttribute('aria-label','Two original AURORA CAD arms, one with a claw and one with a paddle. Drag horizontally or use arrow keys to rotate. Space pauses the illustrative motion; Home resets the view.');
       this.renderer=new SurfaceRenderer(canvas,data);this.canvas=canvas;
@@ -159,7 +161,7 @@
     }
     drawShadows(){const ctx=this.ctx;ctx.clearRect(0,0,this.w,this.h);const m=this.view;for(const base of placements(this.narrow)){const p=[m[0]*base[0]+m[3]*base[1]+m[6]*base[2],m[1]*base[0]+m[4]*base[1]+m[7]*base[2]];const x=this.w/2+(p[0]-this.cameraFocus[0])*this.scale,y=this.h/2-(p[1]-this.cameraFocus[1])*this.scale;ctx.save();ctx.translate(x,y);ctx.scale(this.scale*.14,this.scale*.034);const gradient=ctx.createRadialGradient(0,0,0,0,0,1);gradient.addColorStop(0,'rgba(4,18,12,.23)');gradient.addColorStop(.5,'rgba(4,18,12,.1)');gradient.addColorStop(1,'rgba(4,18,12,0)');ctx.fillStyle=gradient;ctx.fillRect(-1,-1,2,2);ctx.restore();}}
     pause(){this.wantsPlay=false;this.sync();}resume(){this.wantsPlay=true;this.sync();}
-    resetView(){this.yaw=.30;this.pitch=.24;this.time=0;this.fit();this.draw();}
+    resetView(){this.yaw=-.50;this.pitch=.56;this.time=0;this.fit();this.draw();}
     destroy(){if(this.destroyed)return;this.destroyed=true;cancelAnimationFrame(this.frame);this.life.abort();this.ro.disconnect();this.io.disconnect();this.renderer.dispose();sessions.delete(this.el);this.el.replaceChildren();this.el.classList.remove('aurora-cad-stage');}
   }
   window.AuroraCad={
