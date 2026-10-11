@@ -12,7 +12,7 @@
   in vec2 style;
   in float wavePart;
   in float objectPart;
-  uniform mat4 objectTransforms[4];
+  uniform mat4 objectTransforms[16];
   uniform vec3 worldOffset;
   uniform vec4 camera;
   uniform vec2 projection;
@@ -110,7 +110,7 @@
     const shellIndices=new Uint32Array(data.points.flatMap((v,i)=>v.shell?[i]:[]));
     gl.bindVertexArray(cloud);const shellBuffer=gl.createBuffer();buffers.push(shellBuffer);gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER,shellBuffer);gl.bufferData(gl.ELEMENT_ARRAY_BUFFER,shellIndices,gl.STATIC_DRAW);
     const waveOrigins=new Float32Array(12),waveDirections=new Float32Array(12),waveAges=new Float32Array(4);
-    const identities=new Float32Array(64);for(let i=0;i<4;i++)identities.set([1,0,0,0,0,1,0,0,0,0,1,0,0,0,0,1],i*16);
+    const identities=new Float32Array(256);for(let i=0;i<16;i++)identities.set([1,0,0,0,0,1,0,0,0,0,1,0,0,0,0,1],i*16);
     return {
       draw({w,h,scale,yaw,pitch,now,calm,pointer,waves=[],dotScale=1,objectTransforms=identities,worldOffset=[0,0,0]}){
         gl.viewport(0,0,canvas.width,canvas.height);gl.clearColor(0,0,0,0);gl.clearDepth(1);gl.depthMask(true);gl.colorMask(true,true,true,true);gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);
