@@ -15,9 +15,12 @@ geometry is stored once and instanced at the two recovered tool positions.
 The claw's relative assembly arrangement comes from saved Fusion component
 placements, including the final gripper transform override, connector, and
 both servos. It was checked against the original saved assembly preview.
-The servo STEP and native Fusion housing coordinates share an origin and
-axes after the centimeter-to-millimeter unit conversion; no recentering is
-applied to that source.
+The STEP matches the native raw housing geometry after the
+centimeter-to-millimeter conversion. Its displayed placement uses the saved
+internal housing-part transform, rather than the outer servo occurrence
+alone. Native fastener placements independently confirm that the complete
+STEP follows this same transform. The recovered claw servo shaft and jaw
+pivot align within 0.03 mm; no part is positioned by eye.
 
 The recovered tool is attached through a shared distal-arm coordinate frame.
 A rigid correspondence between the original URDF link and the saved Testing
