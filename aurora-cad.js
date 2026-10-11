@@ -1,212 +1,172 @@
-/* The original AURORA paddle-arm meshes, articulated using the recovered URDF.
- * Motion is an illustrative joint sweep, not a recording or a learned policy.
+/* AURORA — the recovered claw and paddle CAD, posed as an illustrative pair.
+ * Exact source surfaces; independent URDF forward kinematics for each arm.
  */
 (() => {
   'use strict';
-  const script = document.currentScript;
-  const assetBase = new URL('assets/aurora/', script?.src || location.href);
-  const sessions = new WeakMap();
-  let assetPromise;
-  const I = () => [1,0,0,0, 0,1,0,0, 0,0,1,0, 0,0,0,1];
-  const fromRows = rows => rows[0].map((_, c) => rows.map(row => row[c])).flat();
-  const multiply = (a, b) => {
-    const out = new Array(16).fill(0);
-    for (let c=0;c<4;c++) for (let r=0;r<4;r++)
-      for (let k=0;k<4;k++) out[c*4+r] += a[k*4+r]*b[c*4+k];
-    return out;
-  };
-  const rotate = (axis, angle) => {
-    const n=Math.hypot(...axis), [x,y,z]=axis.map(v=>v/(n||1));
-    const c=Math.cos(angle),s=Math.sin(angle),t=1-c;
-    return [t*x*x+c,t*x*y+s*z,t*x*z-s*y,0,
-      t*x*y-s*z,t*y*y+c,t*y*z+s*x,0,
-      t*x*z+s*y,t*y*z-s*x,t*z*z+c,0,0,0,0,1];
-  };
-  const transform = (p,m) => [m[0]*p.x+m[4]*p.y+m[8]*p.z+m[12],
-    m[1]*p.x+m[5]*p.y+m[9]*p.z+m[13],m[2]*p.x+m[6]*p.y+m[10]*p.z+m[14]];
+  const base=new URL('assets/aurora/',document.currentScript?.src||location.href);
+  const sessions=new WeakMap();let assets;
+  const identity=()=>[1,0,0,0,0,1,0,0,0,0,1,0,0,0,0,1];
+  const rows=a=>a[0].map((_,i)=>a.map(row=>row[i])).flat();
+  const mul=(a,b)=>{const c=new Array(16).fill(0);for(let j=0;j<4;j++)for(let i=0;i<4;i++)for(let k=0;k<4;k++)c[j*4+i]+=a[k*4+i]*b[j*4+k];return c;};
+  const rotation=(axis,a)=>{const d=Math.hypot(...axis),[x,y,z]=axis.map(v=>v/(d||1)),c=Math.cos(a),s=Math.sin(a),t=1-c;return [t*x*x+c,t*x*y+s*z,t*x*z-s*y,0,t*x*y-s*z,t*y*y+c,t*y*z+s*x,0,t*x*z+s*y,t*y*z-s*x,t*z*z+c,0,0,0,0,1];};
+  const at=(x,y,z)=>{const m=identity();m[12]=x;m[13]=y;m[14]=z;return m;};
+  const point=(p,m)=>[m[0]*p[0]+m[4]*p[1]+m[8]*p[2]+m[12],m[1]*p[0]+m[5]*p[1]+m[9]*p[2]+m[13],m[2]*p[0]+m[6]*p[1]+m[10]*p[2]+m[14]];
+  const corners=b=>Array.from({length:8},(_,i)=>[b[i&1][0],b[(i>>1)&1][1],b[(i>>2)&1][2]]);
 
-  async function loadAsset() {
-    if (!assetPromise) assetPromise=(async()=>{
-      const response=await fetch(new URL('paddle-arm.json',assetBase));
-      if(!response.ok)throw new Error('CAD manifest could not be loaded.');
-      const rig=await response.json();
-      const binaryResponse=await fetch(new URL(rig.binary.file,assetBase));
-      if(!binaryResponse.ok)throw new Error('CAD mesh could not be loaded.');
-      const binary=await binaryResponse.arrayBuffer();
-      if(binary.byteLength!==rig.binary.bytes)throw new Error('CAD mesh is incomplete.');
-      const section=name=>{const s=rig.binary.sections[name];return new (s.type==='<u4'?Uint32Array:Float32Array)(binary,s.byteOffset,s.length);};
-      const values=section('points'), points=[];
-      const palette=['#c4cbb9','#839c91','#e5edab','#8ea79a','#d6dfb8','#94aa9d',
-        '#d9e3c4','#9eb7a4','#c4d0b6','#cbd8bb','#91a697','#f0d2ad'];
-      for(let i=0;i<values.length;i+=7)points.push({x:values[i],y:values[i+1],z:values[i+2],
-        nx:values[i+3],ny:values[i+4],nz:values[i+5],objectPart:values[i+6],
-        color:palette[values[i+6]],size:.66,opacity:1,shell:true});
-      rig.links.forEach(link=>link.visual=fromRows(link.visualOrigin));
-      rig.joints.forEach(joint=>joint.rest=fromRows(joint.origin));
-      rig.conversion=fromRows(rig.coordinateConversion);
-      rig.jointByChild=new Map(rig.joints.map(j=>[j.child,j]));
-      return {rig,data:{points,mesh:{positions:section('positions'),indices:section('indices'),objectParts:section('objectParts')}}};
-    })().catch(error=>{assetPromise=null;throw error;});
-    return assetPromise;
+  async function load(){
+    if(!assets)assets=(async()=>{
+      const r=await fetch(new URL('pair-manifest.json',base));if(!r.ok)throw Error('CAD manifest unavailable');const data=await r.json();
+      const response=await fetch(new URL(data.binary,base));if(!response.ok)throw Error('CAD geometry unavailable');const binary=await response.arrayBuffer();
+      if(binary.byteLength!==data.binaryBytes)throw Error('Incomplete CAD geometry');
+      const section=s=>new ({'<f4':Float32Array,'<i2':Int16Array,'<u4':Uint32Array}[s.type])(binary,s.byteOffset,s.length);
+      data.geometries.forEach(g=>{g.vertices=section(g.positions);g.normalValues=section(g.normals);g.elements=section(g.indices);g.edgeValues=section(g.edges);g.corners=corners(g.bounds);});
+      data.rig.conversion=rows(data.rig.coordinateConversion);
+      data.rig.joints.forEach(j=>j.matrix=rows(j.origin));data.rig.parents=new Map(data.rig.joints.map(j=>[j.child,j]));
+      [...data.common,...data.claw,...data.paddle].forEach(part=>part.matrix=rows(part.local));
+      return data;
+    })().catch(e=>{assets=null;throw e;});return assets;
   }
 
-  function pose(rig,time) {
-    const phase=2*Math.PI*time/rig.animation.durationSeconds;
-    const sweep=Math.sin(phase)*(.5-.5*Math.cos(phase));
-    const cache=new Map([[rig.rootLink,rig.conversion]]);
-    const world=name=>{
-      if(cache.has(name))return cache.get(name);
-      const joint=rig.jointByChild.get(name);
-      const local=joint.type==='fixed'?joint.rest:multiply(joint.rest,rotate(joint.axis,joint.sweepAmplitude*sweep));
-      const result=multiply(world(joint.parent),local);cache.set(name,result);return result;
-    };
-    const out=new Float32Array(16*16);
-    for(let i=0;i<16;i++)out.set(I(),i*16);
-    for(const link of rig.links){
-      const m=multiply(world(link.name),link.visual);
-      // Presentation scale only. Original mesh coordinates remain in meters.
-      for(let i=0;i<12;i++)m[i]*=5;
-      m[12]=(m[12]-.25)*5;m[13]=(m[13]-.145)*5;m[14]*=5;
-      out.set(m,link.objectPart*16);
+  const placements=narrow=>narrow?[[-.26,-.12,.08],[.26,.29,-.08]]:[[-.50,0,.055],[.50,0,-.055]];
+  function pose(data,time,narrow=false){
+    const items=[];
+    for(let arm=0;arm<2;arm++){
+      const phase=time*Math.PI*2/18+arm*1.3;
+      const angles=arm===0?[.10,.18,.25,-.05,.08]:[-.12,.05,.08,.04,-.20];
+      const amplitude=[.035,.045,.055,.045,.06];
+      const moving=data.rig.joints.filter(j=>j.type!=='fixed');
+      const values=new Map(moving.map((j,i)=>[j.name,angles[i]+Math.sin(phase+i*.7)*amplitude[i]]));
+      // A second rigid placement changes the composition, never the link shape.
+      const placement=mul(at(...placements(narrow)[arm]),rotation([0,1,0],arm===0?.04:Math.PI+.05));
+      const cache=new Map([[data.rig.rootLink,mul(placement,data.rig.conversion)]]);
+      const world=name=>{if(cache.has(name))return cache.get(name);const j=data.rig.parents.get(name);const local=j.type==='fixed'?j.matrix:mul(j.matrix,rotation(j.axis,values.get(j.name)));const m=mul(world(j.parent),local);cache.set(name,m);return m;};
+      for(const part of [...data.common,...(arm===0?data.claw:data.paddle)])items.push({geometry:data.geometries[part.geometry],matrix:mul(world(part.link),part.matrix),material:part.material,arm});
     }
-    return out;
+    return items;
   }
 
-  function installStyles(){
-    if(document.getElementById('aurora-cad-style'))return;
-    const style=document.createElement('style');style.id='aurora-cad-style';
-    style.textContent=`
-      .aurora-cad-stage{position:relative;isolation:isolate;overflow:hidden;min-height:260px;width:100%;color:#dce4d2;background:radial-gradient(ellipse at 50% 45%,#1a2924 0%,#111c18 65%,#0c1512 100%);border-radius:inherit}
-      .aurora-cad-canvas{display:block;position:absolute;inset:0;width:100%;height:100%;cursor:grab;touch-action:none;outline-offset:-5px}
-      .aurora-cad-canvas:active{cursor:grabbing}.aurora-cad-canvas:focus-visible{outline:2px solid #d5dfb6}
-      .aurora-cad-top{position:absolute;pointer-events:none;top:18px;left:20px;right:18px;display:flex;justify-content:space-between;gap:12px;font:10px/1.5 'IBM Plex Mono',monospace;text-transform:uppercase;letter-spacing:.09em;color:#a1b5a6}
-      .aurora-cad-top strong{font-weight:500;color:#dce6ca}.aurora-cad-controls{position:absolute;left:16px;right:16px;bottom:15px;display:flex;align-items:center;gap:8px;flex-wrap:wrap}
-      .aurora-cad-controls button{appearance:none;cursor:pointer;border:1px solid #697b68;background:#12221de8;color:#e5edcd;padding:8px 11px;border-radius:3px;font:11px/1.2 'IBM Plex Mono',monospace;min-height:34px}
-      .aurora-cad-controls button:hover{background:#26392e}.aurora-cad-controls button:focus-visible{outline:2px solid #e5edab;outline-offset:3px}
-      .aurora-cad-note{margin-left:auto;text-align:right;color:#a3b4a6;font:10px/1.45 'IBM Plex Mono',monospace;max-width:220px;pointer-events:none}
-      .aurora-cad-status{position:absolute;left:20px;right:20px;top:50%;text-align:center;font:12px/1.6 'IBM Plex Mono',monospace;color:#c9d6bd}
-      .aurora-cad-stage[data-compact=true] .aurora-cad-top{font-size:9px;top:14px;left:15px}.aurora-cad-stage[data-compact=true] .aurora-cad-note{font-size:9px;max-width:150px}
-      @media(max-width:360px){.aurora-cad-note{max-width:135px}.aurora-cad-top span{display:none}}
-    `;
-    document.head.append(style);
+  class SurfaceRenderer{
+    constructor(canvas,data){
+      this.gl=canvas.getContext('webgl2',{alpha:true,antialias:true,premultipliedAlpha:false,powerPreference:'low-power'});
+      if(!this.gl)throw Error('WebGL 2 unavailable');const gl=this.gl;this.buffers=[];this.vaos=[];
+      const vertex=`#version 300 es
+      precision highp float;
+      in vec3 position;in vec3 normal;uniform mat4 model;uniform mat3 view;
+      uniform vec3 focus;uniform vec3 projection;out vec3 N;out vec3 P;
+      void main(){vec3 p=view*(model*vec4(position,1.)).xyz-focus;
+        N=view*mat3(model)*normal;P=p;gl_Position=vec4(p.x*projection.x,p.y*projection.y,-p.z*projection.z,1.);}`;
+      const fragment=`#version 300 es
+      precision highp float;in vec3 N;in vec3 P;uniform vec3 color;uniform float line;out vec4 outColor;
+      void main(){if(line>0.5){outColor=vec4(color,.30);return;}
+        vec3 n=normalize(N);if(!gl_FrontFacing)n=-n;
+        vec3 key=normalize(vec3(-.55,.8,1.2)),fill=normalize(vec3(.9,.35,.3));
+        float a=.32+.48*max(0.,dot(n,key))+.19*max(0.,dot(n,fill));
+        float gloss=pow(max(0.,dot(n,normalize(key+vec3(0,0,1)))),34.)*.19;
+        float rim=pow(1.-abs(n.z),3.)*.06;
+        vec3 ink=color*a+vec3(1.,.94,.80)*(gloss+rim);
+        outColor=vec4(ink,1.);}`;
+      const compile=(type,source)=>{const s=gl.createShader(type);gl.shaderSource(s,source);gl.compileShader(s);if(!gl.getShaderParameter(s,gl.COMPILE_STATUS))throw Error(gl.getShaderInfoLog(s));return s;};
+      const vs=compile(gl.VERTEX_SHADER,vertex),fs=compile(gl.FRAGMENT_SHADER,fragment);this.program=gl.createProgram();gl.attachShader(this.program,vs);gl.attachShader(this.program,fs);gl.linkProgram(this.program);
+      if(!gl.getProgramParameter(this.program,gl.LINK_STATUS))throw Error(gl.getProgramInfoLog(this.program));gl.deleteShader(vs);gl.deleteShader(fs);
+      this.uniforms=Object.fromEntries(['model','view','focus','projection','color','line'].map(n=>[n,gl.getUniformLocation(this.program,n)]));
+      this.position=gl.getAttribLocation(this.program,'position');this.normal=gl.getAttribLocation(this.program,'normal');
+      const buffer=(target,values)=>{const b=gl.createBuffer();this.buffers.push(b);gl.bindBuffer(target,b);gl.bufferData(target,values,gl.STATIC_DRAW);return b;};
+      this.geometry=new Map();
+      for(const g of data.geometries){
+        const vao=gl.createVertexArray();this.vaos.push(vao);gl.bindVertexArray(vao);
+        buffer(gl.ARRAY_BUFFER,g.vertices);gl.enableVertexAttribArray(this.position);gl.vertexAttribPointer(this.position,3,gl.FLOAT,false,0,0);
+        buffer(gl.ARRAY_BUFFER,g.normalValues);gl.enableVertexAttribArray(this.normal);gl.vertexAttribPointer(this.normal,3,gl.SHORT,true,0,0);
+        buffer(gl.ELEMENT_ARRAY_BUFFER,g.elements);
+        const edgeVao=gl.createVertexArray();this.vaos.push(edgeVao);gl.bindVertexArray(edgeVao);
+        buffer(gl.ARRAY_BUFFER,g.edgeValues);gl.enableVertexAttribArray(this.position);gl.vertexAttribPointer(this.position,3,gl.FLOAT,false,0,0);gl.disableVertexAttribArray(this.normal);gl.vertexAttrib3f(this.normal,0,1,0);
+        this.geometry.set(g,{vao,edgeVao,count:g.elements.length,edges:g.edgeValues.length/3});
+      }
+      this.colors={body:[.89,.87,.79],servo:[.25,.30,.28],claw:[.91,.88,.79],paddle:[.76,.43,.29]};
+    }
+    draw(items,camera,width,height){
+      const gl=this.gl,u=this.uniforms;gl.viewport(0,0,width,height);gl.clearColor(0,0,0,0);gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);
+      gl.useProgram(this.program);gl.uniformMatrix3fv(u.view,false,camera.view);gl.uniform3fv(u.focus,camera.focus);gl.uniform3fv(u.projection,camera.projection);
+      gl.enable(gl.DEPTH_TEST);gl.depthFunc(gl.LEQUAL);gl.depthMask(true);gl.disable(gl.BLEND);gl.enable(gl.POLYGON_OFFSET_FILL);gl.polygonOffset(1,1);gl.uniform1f(u.line,0);
+      for(const item of items){const g=this.geometry.get(item.geometry);gl.bindVertexArray(g.vao);gl.uniformMatrix4fv(u.model,false,item.matrix);gl.uniform3fv(u.color,this.colors[item.material]);gl.drawElements(gl.TRIANGLES,g.count,gl.UNSIGNED_INT,0);}
+      gl.disable(gl.POLYGON_OFFSET_FILL);gl.depthMask(false);gl.enable(gl.BLEND);gl.blendFunc(gl.SRC_ALPHA,gl.ONE_MINUS_SRC_ALPHA);gl.uniform1f(u.line,1);
+      for(const item of items){const g=this.geometry.get(item.geometry);gl.bindVertexArray(g.edgeVao);gl.uniformMatrix4fv(u.model,false,item.matrix);gl.uniform3fv(u.color,item.material==='servo'?[.07,.13,.10]:[.22,.26,.21]);gl.drawArrays(gl.LINES,0,g.edges);}
+      gl.depthMask(true);
+    }
+    dispose(){const gl=this.gl;this.buffers.forEach(b=>gl.deleteBuffer(b));this.vaos.forEach(v=>gl.deleteVertexArray(v));gl.deleteProgram(this.program);gl.getExtension('WEBGL_lose_context')?.loseContext();}
   }
 
-  class Viewer {
-    constructor(el,asset){
-      this.el=el;this.asset=asset;this.time=0;this.last=0;this.frame=0;this.visible=true;this.destroyed=false;
-      this.yaw=-.55;this.pitch=.22;this.zoom=1;this.life=new AbortController();
-      this.motion=matchMedia('(prefers-reduced-motion: reduce)');this.wantsPlay=!this.motion.matches;
-      installStyles();el.classList.add('aurora-cad-stage');
-      el.innerHTML='<canvas class="aurora-cad-canvas" tabindex="0" role="img" aria-label="Interactive original AURORA five-joint paddle-arm CAD. Drag or use arrow keys to rotate; Space pauses motion; Home resets the view."></canvas><div class="aurora-cad-top"><strong>Original paddle-arm CAD</strong><span>5 moving joints · recovered URDF</span></div><div class="aurora-cad-controls"><button type="button" data-cad-play>Pause</button><button type="button" data-cad-reset aria-label="Reset CAD view and pose">Reset view</button><span class="aurora-cad-note">Illustrative joint sweep<br>Not a recorded demo</span></div>';
-      this.canvas=el.querySelector('canvas');this.button=el.querySelector('[data-cad-play]');
-      this.initRenderer();this.bind();
-      this.resizeObserver=new ResizeObserver(()=>this.resize());this.resizeObserver.observe(el);
-      this.observer=new IntersectionObserver(entries=>{this.visible=entries[0].isIntersecting;this.sync();},{rootMargin:'100px'});this.observer.observe(el);
-      this.resize();this.sync();
+  function styles(){
+    if(document.getElementById('aurora-pair-style'))return;
+    const s=document.createElement('style');s.id='aurora-pair-style';s.textContent=`
+    .aurora-cad-stage{position:relative;isolation:isolate;overflow:hidden;min-height:280px;width:100%;border-radius:inherit}
+    .aurora-cad-canvas,.aurora-cad-shadow{position:absolute;inset:0;width:100%;height:100%;display:block}
+    .aurora-cad-shadow{pointer-events:none}.aurora-cad-canvas{cursor:grab;touch-action:pan-y;outline-offset:-5px}
+    .aurora-cad-canvas:active{cursor:grabbing}.aurora-cad-canvas:focus-visible{outline:2px solid #b2bda3}
+    .aurora-cad-controls{position:absolute;right:19px;bottom:17px;left:auto;display:flex;gap:5px;align-items:center;z-index:2}
+    .aurora-cad-controls button{appearance:none;border:1px solid #8a96795e;background:#182e2610;color:inherit;min-width:36px;min-height:34px;padding:6px 9px;border-radius:3px;cursor:pointer;font:10px/1.2 'IBM Plex Mono',monospace;opacity:.7}
+    .aurora-cad-controls button:hover,.aurora-cad-controls button:focus-visible{opacity:1;background:#86947520}
+    .aurora-cad-controls button:focus-visible{outline:2px solid #b2bda3;outline-offset:3px}
+    .aurora-cad-hint{position:absolute;left:20px;bottom:25px;font:9px/1.2 'IBM Plex Mono',monospace;letter-spacing:.08em;text-transform:uppercase;color:inherit;opacity:.47;pointer-events:none}
+    .aurora-cad-static{height:100%;display:flex;align-items:center}.aurora-cad-static img{width:50%;height:90%;object-fit:contain}
+    @media(max-width:600px){.aurora-cad-controls{bottom:12px;right:13px}.aurora-cad-controls button{min-height:40px}.aurora-cad-hint{left:14px;bottom:26px;font-size:8px}}
+    `;document.head.append(s);
+  }
+
+  class Viewer{
+    constructor(el,data){
+      this.el=el;this.data=data;this.time=0;this.yaw=.30;this.pitch=.24;this.frame=0;this.last=0;this.visible=true;this.life=new AbortController();this.motion=matchMedia('(prefers-reduced-motion: reduce)');this.wantsPlay=!this.motion.matches;
+      styles();el.classList.add('aurora-cad-stage');
+      const canvas=document.createElement('canvas');canvas.className='aurora-cad-canvas';canvas.tabIndex=0;canvas.setAttribute('role','img');canvas.setAttribute('aria-label','Two original AURORA CAD arms, one with a claw and one with a paddle. Drag horizontally or use arrow keys to rotate. Space pauses the illustrative motion; Home resets the view.');
+      this.renderer=new SurfaceRenderer(canvas,data);this.canvas=canvas;
+      el.replaceChildren();this.shadow=document.createElement('canvas');this.shadow.className='aurora-cad-shadow';this.shadow.setAttribute('aria-hidden','true');this.ctx=this.shadow.getContext('2d');el.append(this.shadow,canvas);
+      const hint=document.createElement('span');hint.className='aurora-cad-hint';hint.textContent='Drag to rotate';el.append(hint);
+      const controls=document.createElement('div');controls.className='aurora-cad-controls';controls.innerHTML='<button type="button" data-cad-play aria-label="Pause illustrative motion">Pause</button><button type="button" data-cad-reset aria-label="Reset CAD view">Reset</button>';el.append(controls);this.button=controls.querySelector('[data-cad-play]');
+      this.fit();this.bind();this.ro=new ResizeObserver(()=>this.resize());this.ro.observe(el);this.io=new IntersectionObserver(entries=>{this.visible=entries[0].isIntersecting;this.sync();},{rootMargin:'100px'});this.io.observe(el);this.resize();this.sync();
     }
-    initRenderer(){
-      try{this.renderer=window.createPointRenderer?.(this.canvas,this.asset.data);}catch(error){console.warn('AURORA WebGL fallback:',error);}
-      if(!this.renderer){const replacement=this.canvas.cloneNode(true);this.canvas.replaceWith(replacement);this.canvas=replacement;this.context=this.canvas.getContext('2d');}
+    fit(){
+      const c=Math.cos(this.yaw),s=Math.sin(this.yaw),cp=Math.cos(this.pitch),sp=Math.sin(this.pitch);
+      this.view=[c,-s*sp,-s*cp,0,cp,-sp,s,c*sp,c*cp];
+      const toView=p=>[c*p[0]+s*p[2],-s*sp*p[0]+cp*p[1]+c*sp*p[2],-s*cp*p[0]-sp*p[1]+c*cp*p[2]];
+      const low=[Infinity,Infinity,Infinity],high=[-Infinity,-Infinity,-Infinity];
+      for(const t of [0,4.5,9,13.5])for(const item of pose(this.data,t,this.narrow))for(const corner of item.geometry.corners){const p=toView(point(corner,item.matrix));for(let i=0;i<3;i++){low[i]=Math.min(low[i],p[i]);high[i]=Math.max(high[i],p[i]);}}
+      this.extents=high.map((v,i)=>v-low[i]);this.focus=high.map((v,i)=>(v+low[i])/2);this.fitView();
     }
-    bind(){
-      const options={signal:this.life.signal};
-      this.el.querySelector('[data-cad-reset]').addEventListener('click',e=>{e.stopPropagation();this.resetView();},options);
-      this.button.addEventListener('click',e=>{e.stopPropagation();this.wantsPlay=!this.wantsPlay;this.sync();},options);
-      this.canvas.addEventListener('pointerdown',e=>{if(e.button!==0)return;e.stopPropagation();this.drag={id:e.pointerId,x:e.clientX,y:e.clientY};this.canvas.setPointerCapture(e.pointerId);this.canvas.focus({preventScroll:true});},options);
-      this.canvas.addEventListener('pointermove',e=>{if(this.drag?.id!==e.pointerId)return;this.yaw+=(e.clientX-this.drag.x)*.008;this.pitch=Math.max(-1.1,Math.min(1.1,this.pitch+(e.clientY-this.drag.y)*.006));this.drag.x=e.clientX;this.drag.y=e.clientY;this.draw();},options);
-      const end=e=>{if(this.drag?.id===e.pointerId)this.drag=null;};
-      this.canvas.addEventListener('pointerup',end,options);this.canvas.addEventListener('pointercancel',end,options);
-      this.canvas.addEventListener('click',e=>e.stopPropagation(),options);
-      this.canvas.addEventListener('keydown',e=>{
-        if(e.key==='ArrowLeft')this.yaw-=.12;else if(e.key==='ArrowRight')this.yaw+=.12;
-        else if(e.key==='ArrowUp')this.pitch=Math.max(-1.1,this.pitch-.1);else if(e.key==='ArrowDown')this.pitch=Math.min(1.1,this.pitch+.1);
-        else if(e.key===' '){this.wantsPlay=!this.wantsPlay;this.sync();}
-        else if(e.key==='Home')this.resetView();else return;
-        e.preventDefault();e.stopPropagation();this.draw();
-      },options);
-      this.motion.addEventListener('change',()=>{if(this.motion.matches)this.wantsPlay=false;this.sync();},options);
-      document.addEventListener('visibilitychange',()=>this.sync(),options);
-      window.addEventListener('portfolio-motion',()=>this.sync(),options);
-      this.canvas.addEventListener('webglcontextlost',e=>{e.preventDefault();this.lost=true;this.sync();},options);
-      this.canvas.addEventListener('webglcontextrestored',()=>{this.lost=false;this.initRenderer();this.resize();this.sync();},options);
+    fitView(){
+      if(!this.w||!this.h)return;
+      const availableW=Math.max(120,this.w-48),availableH=Math.max(120,this.h-78);
+      const scale=Math.min(availableW/this.extents[0],availableH/this.extents[1]);
+      this.scale=scale;this.projection=[2*scale/this.w,2*scale/this.h,1/(this.extents[2]+1)];
+      // Leave a quiet footer for the controls without reducing the form's scale.
+      this.cameraFocus=[this.focus[0],this.focus[1]-18/scale,this.focus[2]];
     }
-    resize(){
-      const r=this.el.getBoundingClientRect();this.w=r.width;this.h=r.height;
-      const dpr=Math.min(devicePixelRatio||1,2);this.canvas.width=Math.max(1,Math.round(this.w*dpr));this.canvas.height=Math.max(1,Math.round(this.h*dpr));
-      this.context?.setTransform(dpr,0,0,dpr,0,0);this.el.dataset.compact=String(this.w<500);this.draw();
+    bind(){const o={signal:this.life.signal};
+      this.button.addEventListener('click',e=>{e.stopPropagation();this.wantsPlay=!this.wantsPlay;this.sync();},o);
+      this.el.querySelector('[data-cad-reset]').addEventListener('click',e=>{e.stopPropagation();this.resetView();},o);
+      this.canvas.addEventListener('pointerdown',e=>{if(e.button!==0)return;this.drag={id:e.pointerId,x:e.clientX,y:e.clientY,startX:e.clientX,startY:e.clientY,touch:e.pointerType==='touch',active:e.pointerType!=='touch'};if(this.drag.active){this.canvas.setPointerCapture(e.pointerId);this.canvas.focus({preventScroll:true});}e.stopPropagation();},o);
+      this.canvas.addEventListener('pointermove',e=>{const d=this.drag;if(d?.id!==e.pointerId)return;
+        if(!d.active){const dx=e.clientX-d.startX,dy=e.clientY-d.startY;if(Math.abs(dy)>Math.abs(dx)&&Math.abs(dy)>7){this.drag=null;return;}if(Math.abs(dx)<7)return;d.active=true;this.canvas.setPointerCapture(e.pointerId);}
+        this.yaw+=(e.clientX-d.x)*.006;this.pitch=Math.max(-.5,Math.min(.85,this.pitch+(d.touch?0:(e.clientY-d.y)*.004)));d.x=e.clientX;d.y=e.clientY;this.fit();this.draw();},o);
+      const up=e=>{if(this.drag?.id===e.pointerId)this.drag=null;};this.canvas.addEventListener('pointerup',up,o);this.canvas.addEventListener('pointercancel',up,o);this.canvas.addEventListener('click',e=>e.stopPropagation(),o);
+      this.canvas.addEventListener('keydown',e=>{if(e.key==='ArrowLeft')this.yaw-=.1;else if(e.key==='ArrowRight')this.yaw+=.1;else if(e.key==='ArrowUp')this.pitch=Math.max(-.5,this.pitch-.08);else if(e.key==='ArrowDown')this.pitch=Math.min(.85,this.pitch+.08);else if(e.key===' '){this.wantsPlay=!this.wantsPlay;this.sync();}else if(e.key==='Home'){this.resetView();}else return;e.preventDefault();e.stopPropagation();this.fit();this.draw();},o);
+      this.motion.addEventListener('change',()=>{if(this.motion.matches)this.wantsPlay=false;this.sync();},o);document.addEventListener('visibilitychange',()=>this.sync(),o);window.addEventListener('portfolio-motion',()=>this.sync(),o);
+      this.canvas.addEventListener('webglcontextlost',e=>{e.preventDefault();this.lost=true;this.sync();},o);this.canvas.addEventListener('webglcontextrestored',()=>{this.renderer=new SurfaceRenderer(this.canvas,this.data);this.lost=false;this.resize();this.sync();},o);
     }
-    sync(){
-      if(this.destroyed)return;
-      const globalPause=document.documentElement.dataset.motion==='paused';
-      this.running=this.wantsPlay&&this.visible&&!document.hidden&&!globalPause&&!this.lost;
-      this.button.textContent=this.wantsPlay?'Pause':'Play sweep';this.button.setAttribute('aria-pressed',String(this.wantsPlay));
-      this.button.setAttribute('aria-label',this.wantsPlay?'Pause illustrative joint sweep':'Play illustrative joint sweep');
-      this.el.dataset.playback=this.running?'playing':'paused';this.button.disabled=globalPause;
-      if(this.running&&!this.frame){this.last=performance.now();this.frame=requestAnimationFrame(now=>this.tick(now));}
-      if(!this.running&&this.frame){cancelAnimationFrame(this.frame);this.frame=0;}
-      this.draw();
+    resize(){const r=this.el.getBoundingClientRect();this.w=r.width;this.h=r.height;const dpr=Math.min(devicePixelRatio||1,2);for(const canvas of [this.canvas,this.shadow]){canvas.width=Math.max(1,Math.round(this.w*dpr));canvas.height=Math.max(1,Math.round(this.h*dpr));}this.ctx.setTransform(dpr,0,0,dpr,0,0);const narrow=this.w<600;if(this.narrow!==narrow){this.narrow=narrow;this.fit();}else this.fitView();this.draw();}
+    sync(){if(this.destroyed)return;const globalPause=document.documentElement.dataset.motion==='paused';this.running=this.wantsPlay&&this.visible&&!document.hidden&&!globalPause&&!this.lost;this.button.textContent=this.wantsPlay?'Pause':'Play';this.button.disabled=globalPause;this.button.setAttribute('aria-pressed',String(this.wantsPlay));this.button.setAttribute('aria-label',this.wantsPlay?'Pause illustrative motion':'Play illustrative motion');this.el.dataset.playback=this.running?'playing':'paused';if(this.running&&!this.frame){this.last=performance.now();this.frame=requestAnimationFrame(t=>this.tick(t));}if(!this.running&&this.frame){cancelAnimationFrame(this.frame);this.frame=0;}this.draw();}
+    tick(now){this.frame=0;if(!this.running)return;this.time=(this.time+Math.min(.1,Math.max(0,(now-this.last)/1000)))%18;this.last=now;this.draw();this.frame=requestAnimationFrame(t=>this.tick(t));}
+    draw(){if(!this.w||!this.h||this.lost||this.destroyed)return;
+      this.renderer.draw(pose(this.data,this.time,this.narrow),{view:this.view,focus:this.cameraFocus,projection:this.projection},this.canvas.width,this.canvas.height);this.drawShadows();this.el.dataset.cadTime=this.time.toFixed(3);
     }
-    tick(now){
-      this.frame=0;if(!this.running||this.destroyed)return;
-      this.time=(this.time+Math.min(.1,Math.max(0,(now-this.last)/1000)))%this.asset.rig.animation.durationSeconds;
-      this.last=now;this.draw();this.frame=requestAnimationFrame(n=>this.tick(n));
-    }
-    draw(){
-      if(!this.w||!this.h||this.lost||this.destroyed)return;
-      this.matrices=pose(this.asset.rig,this.time);
-      const scale=Math.min(this.w/3.8,this.h/2.5)*this.zoom;
-      if(this.renderer)this.renderer.draw({w:this.w,h:this.h,scale,yaw:this.yaw,pitch:this.pitch,now:this.time*1000,
-        calm:true,pointer:{x:-1000,y:-1000},dotScale:this.w<500?.83:1,objectTransforms:this.matrices});
-      else this.fallback(scale);
-      this.el.dataset.cadTime=this.time.toFixed(3);
-    }
-    fallback(scale){
-      const c=this.context;if(!c)return;c.clearRect(0,0,this.w,this.h);
-      const cy=Math.cos(this.yaw),sy=Math.sin(this.yaw),cp=Math.cos(this.pitch),sp=Math.sin(this.pitch);
-      const dots=[];
-      for(let i=0;i<this.asset.data.points.length;i+=2){const p=this.asset.data.points[i],m=this.matrices.subarray(p.objectPart*16,p.objectPart*16+16),v=transform(p,m);
-        const x=v[0]*cy+v[2]*sy,z=-v[0]*sy+v[2]*cy,y=v[1]*cp-z*sp,depth=v[1]*sp+z*cp,k=5/(5-depth);
-        dots.push({x:this.w/2+x*scale*k,y:this.h/2-y*scale*k,z:depth,k,color:p.color});}
-      dots.sort((a,b)=>a.z-b.z);
-      for(const dot of dots){c.fillStyle=dot.color;c.globalAlpha=.8;c.beginPath();c.arc(dot.x,dot.y,.6*dot.k,0,Math.PI*2);c.fill();}c.globalAlpha=1;
-    }
-    pause(){this.wantsPlay=false;this.sync();}
-    resume(){this.wantsPlay=true;this.sync();}
-    resetView(){this.yaw=-.55;this.pitch=.22;this.time=0;this.draw();}
-    destroy(){
-      if(this.destroyed)return;this.destroyed=true;cancelAnimationFrame(this.frame);this.life.abort();
-      this.resizeObserver.disconnect();this.observer.disconnect();this.renderer?.dispose();sessions.delete(this.el);this.el.replaceChildren();this.el.classList.remove('aurora-cad-stage');
-    }
+    drawShadows(){const ctx=this.ctx;ctx.clearRect(0,0,this.w,this.h);const m=this.view;for(const base of placements(this.narrow)){const p=[m[0]*base[0]+m[3]*base[1]+m[6]*base[2],m[1]*base[0]+m[4]*base[1]+m[7]*base[2]];const x=this.w/2+(p[0]-this.cameraFocus[0])*this.scale,y=this.h/2-(p[1]-this.cameraFocus[1])*this.scale;ctx.save();ctx.translate(x,y);ctx.scale(this.scale*.14,this.scale*.034);const gradient=ctx.createRadialGradient(0,0,0,0,0,1);gradient.addColorStop(0,'rgba(4,18,12,.23)');gradient.addColorStop(.5,'rgba(4,18,12,.1)');gradient.addColorStop(1,'rgba(4,18,12,0)');ctx.fillStyle=gradient;ctx.fillRect(-1,-1,2,2);ctx.restore();}}
+    pause(){this.wantsPlay=false;this.sync();}resume(){this.wantsPlay=true;this.sync();}
+    resetView(){this.yaw=.30;this.pitch=.24;this.time=0;this.fit();this.draw();}
+    destroy(){if(this.destroyed)return;this.destroyed=true;cancelAnimationFrame(this.frame);this.life.abort();this.ro.disconnect();this.io.disconnect();this.renderer.dispose();sessions.delete(this.el);this.el.replaceChildren();this.el.classList.remove('aurora-cad-stage');}
   }
   window.AuroraCad={
-    mount(container=document){
-      if(typeof container==='string')container=document.querySelector(container);
-      if(!container)throw new Error('AURORA CAD requires a container element.');
-      if(container.nodeType===9||!container.matches('[data-aurora-cad]'))return this.mountAll(container);
-      if(sessions.has(container))return sessions.get(container);
-      let canceled=false;
-      const promise=loadAsset().then(asset=>{
-        if(canceled||!container.isConnected){sessions.delete(container);return null;}
-        const viewer=new Viewer(container,asset);sessions.set(container,viewer);return viewer;
-      }).catch(error=>{
-        sessions.delete(container);if(canceled)return null;
-        // Preserve the source-CAD fallback image when loading fails.
-        if(!container.querySelector('.cad-fallback')){
-          installStyles();container.classList.add('aurora-cad-stage');
-          const status=document.createElement('p');status.className='aurora-cad-status';status.textContent='CAD preview unavailable. The original articulated model is available below.';container.append(status);
-        }
-        console.error(error);return null;
-      });
-      promise.destroy=()=>{canceled=true;const current=sessions.get(container);if(current!==promise)current?.destroy?.();sessions.delete(container);};
-      sessions.set(container,promise);return promise;
-    },
+    mount(container=document){if(typeof container==='string')container=document.querySelector(container);if(!container)throw Error('CAD container required');if(container.nodeType===9||!container.matches('[data-aurora-cad]'))return this.mountAll(container);if(sessions.has(container))return sessions.get(container);let canceled=false;
+      const promise=load().then(data=>{if(canceled||!container.isConnected){sessions.delete(container);return null;}const viewer=new Viewer(container,data);sessions.set(container,viewer);return viewer;}).catch(error=>{sessions.delete(container);if(!canceled){console.warn('AURORA CAD:',error);styles();container.classList.add('aurora-cad-stage');container.innerHTML='<div class="aurora-cad-static"><img src="'+new URL('cad-claw.webp',base)+'" alt="Original claw-arm CAD"><img src="'+new URL('cad-paddle.webp',base)+'" alt="Original paddle-arm CAD"></div>';}return null;});promise.destroy=()=>{canceled=true;const v=sessions.get(container);if(v!==promise)v?.destroy?.();sessions.delete(container);};sessions.set(container,promise);return promise;},
     mountAll(root=document){return Promise.all([...root.querySelectorAll('[data-aurora-cad]')].map(el=>this.mount(el)));},
-    destroy(root=document){
-      const elements=root.matches?.('[data-aurora-cad]')?[root]:[...root.querySelectorAll('[data-aurora-cad]')];
-      elements.forEach(el=>sessions.get(el)?.destroy?.());
-    },
-    // Exposed pure kinematics for numerical tests and non-WebGL integrations.
-    pose
+    destroy(root=document){(root.matches?.('[data-aurora-cad]')?[root]:[...root.querySelectorAll('[data-aurora-cad]')]).forEach(el=>sessions.get(el)?.destroy?.());},pose
   };
   window.dispatchEvent(new Event('aurora-cad-ready'));
 })();
