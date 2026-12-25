@@ -49,6 +49,7 @@ export async function room(stage, { reduced, say }) {
   // what the box takes up on the screen: its floor, and the tops of its walls
   const span = (v, L, D, nx, nz) => { let x0 = 1e9, x1 = -1e9, y0 = 1e9, y1 = -1e9; for (const [x, y, z] of [[-L, -SLAB, 0], [0, -SLAB, 0], [-L, -SLAB, D], [0, -SLAB, D], [-L, TOP, 0], [-L * nx, TOP, 0], [0, TOP, nz], [0, TOP, D]]) { const a = x * v.r[0] + z * v.r[2], b = x * v.u[0] + y * v.u[1] + z * v.u[2]; x0 = Math.min(x0, a); x1 = Math.max(x1, a); y0 = Math.min(y0, b); y1 = Math.max(y1, b); } return [x0, x1, y0, y1]; };
   // the room that is kept for the aura beside the model, and above and below it
+  const small = () => W < 500 || H < 340; // a narrow or low picture gets finer cells and a thinner aura
   const PAD = () => W < 500 ? 34 : 90, EDGE_Y = () => clamp(H * .072, 32, 58);
   const fit = (...b) => { let k = 1e9; for (let y = RANGE[0]; y <= RANGE[1]; y += 5.75) { const [x0, x1, y0, y1] = span(view(y), ...b); k = Math.min(k, (W - 2 * PAD()) / (x1 - x0), (H - 2 * EDGE_Y()) / (y1 - y0)); } return k; };
   // the box, the height of the cut, and where each place is, from p alone
@@ -58,7 +59,7 @@ export async function room(stage, { reduced, say }) {
   const draw = () => {
     const D = Math.min(devicePixelRatio || 1, fine), w = Math.round(W * D), h = Math.round(H * D); if (cv.width !== w || cv.height !== h) { cv.width = w; cv.height = h; }
     const s = state(), v = view(clamp(key(TURN, p) + drag, ...RANGE)), [L, Z] = s.box, cut = s.top; v.c = [-L / 2, 0, Z / 2]; v.k = s.k * D; v.x = w / 2; const [, , y0, y1] = span(v, ...s.box).map(q => q * v.k), rise = (v.c[0] * v.u[0] + v.c[2] * v.u[2]) * v.k; v.y = h / 2 + (y0 + y1) / 2 - rise;
-    const cs = 2 * Math.round((W < 500 ? 4 : 5) * D), mx = Math.round(Math.max(0, PAD() - 24) * D), my = Math.round((EDGE_Y() - 24) * D), box = [mx, my, w - 2 * mx, h - 2 * my], flick = reduced ? 1 : flicker(time), spots = []; S.begin(v, box, cs); let ok = true; const q = (out, a, b, c_, d, col) => { for (const P of [a, b, c_, a, c_, d]) out.push(...P, ...col); }, parts = [];
+    const cs = 2 * Math.round((small() ? 4 : 5) * D), mx = Math.round(Math.max(0, PAD() - 24) * D), my = Math.round((EDGE_Y() - 24) * D), box = [mx, my, w - 2 * mx, h - 2 * my], flick = reduced ? 1 : flicker(time), spots = []; S.begin(v, box, cs); let ok = true; const q = (out, a, b, c_, d, col) => { for (const P of [a, b, c_, a, c_, d]) out.push(...P, ...col); }, parts = [];
     for (const [pl, o] of s.show) { if (!pl.under) { ok = false; continue; } const [l, , d] = pl.size, lo = [Math.max(-L - o[0], -l), 0, 0], hi = [Math.min(-o[0], 0), cut, Math.min(d, Z)]; if (hi[0] - lo[0] > .001) parts.push({ pl, o, lo, hi }); }
     const y = -SLAB, F = -.02, side = []; for (const { pl, o, lo, hi } of parts) { const x0 = lo[0] + o[0] - .002, x1 = hi[0] + o[0], z0 = lo[2] + o[2], z1 = hi[2] + o[2] + .002, e = .012;
       q(side, [x0, y, z0], [x0, y, z1], [x0, F, z1], [x0, F, z0], EDGE[0]); q(side, [x0, y, z1], [x1, y, z1], [x1, F, z1], [x0, F, z1], EDGE[1]);
@@ -69,7 +70,7 @@ export async function room(stage, { reduced, say }) {
     for (const { pl, o, lo, hi } of parts) { night(pl, o); S.faces(pl.under, [[lo[0], -.03, lo[2]], hi], o); S.faces(pl.caps, [[lo[0] - .004, 0, lo[2]], [hi[0], 2, hi[2] + .004]], [o[0], cut - TOP, o[2]]); }
     for (const { pl, o, lo, hi } of parts) { night(pl, o); ok = S.place(pl.id, [[lo[0] + .006, -.03, lo[2]], [hi[0] - .05, cut - .015, hi[2] - .003]], o, pl.lip, pl.tree ? -2.5 * (1 - stand(pl, o, s, pl.tree, 1)) : 0) && ok;
       const f = pl.f, up = f ? stand(pl, o, s) : 0; if (up > 0) { const b = f.body, [x, z] = pl.at; S.soft([x - .02, x + .02, z - .02, z + .02], .012, pl.who === 'ethan' ? .62 : .4, .5 * up * up, .02, o); b.at[1] = -(1 - up) * 2.1; const air = [[-99, -.012, -99], [99, 99, 99]], e = f.sword, behind = e && (e.at[0] - b.at[0]) * v.f[0] + (e.at[2] - b.at[2]) * v.f[2] > 0; if (e) e.at[1] = e.y + b.at[1]; if (behind) S.body(e, air, o, 1.05 * (.94 + .06 * Math.sin(time * 9.1) * Math.sin(time * 5.3))); ok = S.body(b, air, o) && ok; eyes(f, v, o, up, D, box, cs, spots); if (e && !behind) S.body(e, air, o, 1.05 * (.94 + .06 * Math.sin(time * 9.1) * Math.sin(time * 5.3))); } else if (!f) ok = false; }
-    while (spots.length < 2) spots.push([-99, -99, 1, 0]); S.end({ time, reach: key(AURA, p) * (W < 500 ? .68 : 1), eat: W < 500 ? 1.9 : 3, pulse: .8 + .2 * flick, spots: spots.flat(), px: Math.max(1, D * .9) });
+    while (spots.length < 2) spots.push([-99, -99, 1, 0]); S.end({ time, reach: key(AURA, p) * (small() ? .68 : 1), eat: small() ? 1.9 : 3, pulse: .8 + .2 * flick, spots: spots.flat(), px: Math.max(1, D * .9) });
     if (ok && !shown) shown = true; const n = s.t < .5 ? s.i : s.i + 1; if (say && n !== named) { named = n; say.textContent = PLACES[n].say; }
     return s;
   };

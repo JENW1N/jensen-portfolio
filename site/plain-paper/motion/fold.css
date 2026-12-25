@@ -1,0 +1,15 @@
+/* Screens between a phone and a tablet, and low ones: an iPhone Duo open or closed, any phone on its side. Nothing here applies to a desktop window of ordinary height. */
+/* the Duo open and upright (669 wide), or closed and on its side (594): the two games stand side by side */
+@media screen and (min-width:560px) and (max-width:700px){.two,main>section>.two{grid-template-columns:1fr 1fr;column-gap:24px}.two .stage{height:46vw}}
+/* a low window: every figure fits in it with its caption */
+@media screen and (max-height:480px) and (min-width:480px){
+#fig-rally .stage{height:min(calc(100vw/1.98),70vh)}
+#fig-hands .stage,#fig-parts .stage,#fig-queens .stage,.award .stage,#fig-game .stage{height:72vh}
+.two .stage{height:min(46vw,66vh)}.prize .stage{height:min(300px,74vh)}
+#fig-pile .stage,#fig-report .stage{height:min(240px,66vh)}
+#fig-parts{grid-template-columns:1fr 1.32fr}#fig-parts .stage{margin-top:0}#fig-parts>img{max-height:72vh;object-fit:contain}
+.pair{grid-template-columns:1254fr 1086fr;column-gap:20px}.pair .win{height:66vh;aspect-ratio:auto}.pair .win+.win{margin-top:0}.pair img{height:66vh;object-fit:cover}.pair .win img{height:auto}.pair img+img{margin-top:0}
+.scrub>.pin{top:max(4px,calc((100vh - var(--pin))/2));top:max(4px,calc((100svh - var(--pin))/2))}
+#fig-ohm{--stage:clamp(150px,calc(100vh - 172px),300px);--stage:clamp(150px,calc(100svh - 184px),300px)}
+#fig-room{--pin:calc(100vh - 12px);--pin:calc(100svh - 12px)}#fig-room .stage{height:calc(100vh - 76px);height:calc(100svh - 76px)}
+}

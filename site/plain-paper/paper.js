@@ -1,4 +1,5 @@
 // Plain Paper. The text is the page; this file wakes the figures when they come near, opens entries in place, and marks where you are in the contents.
+import './place.js'; // a phone that is turned or unfolded keeps its place
 const $ = (s, r = document) => r.querySelector(s), $$ = (s, r = document) => [...r.querySelectorAll(s)], reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
 const figs = {}; window.figs = figs;
 

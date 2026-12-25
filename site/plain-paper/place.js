@@ -1,0 +1,12 @@
+// Keeps the reader's place when the page changes width: a phone that is turned, an iPhone Duo that is opened or closed. The text runs differently at the new width, so without this the
+// window ends up somewhere else. What stood a little above the middle of the window before stands there again after. In a figure that the scroll plays, its moment is kept.
+const AT = .45, SEL = 'main p,main li,main h2,main h3,main dt,main dd,main summary,main .stage,main img,figcaption,header.top p', page = document.documentElement; let W = page.clientWidth, spot = null, busy = 0, timer = 0, later = [];
+const box = e => e.getBoundingClientRect(), stick = pin => parseFloat(getComputedStyle(pin).top) || 0;
+function mark() { if (busy || page.clientWidth !== W) return; if (scrollY < 40) { spot = null; return; } const y = innerHeight * AT;
+  for (const s of document.querySelectorAll('.scrub')) { const pin = s.querySelector('.pin'), r = box(s), way = r.height - pin.offsetHeight, p = (stick(pin) - r.top) / way; if (way > 0 && p >= 0 && p <= 1) { spot = { s, pin, p }; return; } }
+  let best = null, near = 1e9; for (const el of document.querySelectorAll(SEL)) { const r = box(el); if (!r.height) continue; const d = y < r.top ? r.top - y : y > r.bottom ? y - r.bottom : 0, w = d * 1e3 + r.height; if (w < near) { near = w; best = { el, f: Math.min(1, Math.max(0, (y - r.top) / r.height)), d: y < r.top ? y - r.top : y > r.bottom ? y - r.bottom : 0 }; } } spot = best; }
+function put() { if (!spot) return; let by; if (spot.s) { const r = box(spot.s); by = r.top - stick(spot.pin) + spot.p * (r.height - spot.pin.offsetHeight); } else { const r = box(spot.el); by = r.top + spot.f * r.height + spot.d - innerHeight * AT; } if (Math.abs(by) > 1) scrollBy({ top: by, behavior: 'instant' }); }
+const soon = () => { clearTimeout(timer); timer = setTimeout(mark, 140); }, end = () => { if (!busy) return; later.forEach(clearTimeout); later = []; busy = 0; W = page.clientWidth; soon(); };
+addEventListener('scroll', soon, { passive: true }); addEventListener('click', soon); addEventListener('load', soon);
+addEventListener('resize', () => { if (page.clientWidth === W) return; W = page.clientWidth; clearTimeout(timer); later.forEach(clearTimeout); busy = 1; put(); requestAnimationFrame(put); later = [120, 350, 700].map(t => setTimeout(put, t)); later.push(setTimeout(end, 760)); });
+for (const k of ['wheel', 'touchstart', 'pointerdown', 'keydown']) addEventListener(k, end, { passive: true }); // the reader moves on: the page lets go
