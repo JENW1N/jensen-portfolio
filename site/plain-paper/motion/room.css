@@ -1,0 +1,7 @@
+/* Figure 10: a piece of the game's night on the page. The stage has no colour and no edge of its own; --run is how much page it takes to go through the three places.
+   The canvas is larger than the stage by --out at the sides, so that the aura ends by itself. The still has the live picture's scale: by height, and on a phone by width. */
+#fig-room{--run:380vh;--pin:min(805px,97vh);--out:min(56px,var(--m));--up:30px;--down:12px}#fig-room .stage{height:min(760px,calc(97vh - 54px))}
+#fig-room .stage canvas,#fig-room .still{inset:calc(-1*var(--up)) calc(-1*var(--out)) auto;width:calc(100% + 2*var(--out));height:calc(100% + var(--up) + var(--down))}
+#fig-room .still{overflow:hidden}#fig-room .still img{position:absolute;left:50%;height:100%;width:auto;max-width:none;transform:translateX(-50%)}
+@media (min-width:701px) and (max-width:910px){#fig-room .still img{top:50%;height:auto;width:calc((100% - 180px)*1.63);transform:translate(-50%,-50%)}}
+@media (max-width:700px){#fig-room{--run:300vh;--pin:490px;--up:18px}#fig-room .stage{height:min(400px,62vh)}#fig-room .still img{position:static;width:100%;transform:none;object-fit:contain}}

@@ -1,0 +1,4 @@
+/* photos: Figure 5. photos.js puts each photograph in a .win, which takes over the size the photograph had. */
+.pair img:first-child{object-position:30% 74%}.pair img+img{object-position:30% 0} /* in a low or narrow frame: the whole shirt, the whole claw and camera */
+.pair .win{display:block;position:relative;overflow:hidden;height:clamp(320px,64vh,620px)}.pair .win img{position:absolute;left:0;top:0;max-width:none;object-fit:fill;margin:0;transform-origin:0 0}
+@media (max-width:700px){.pair .win{height:auto;aspect-ratio:var(--ar)}.pair .win+.win{margin-top:16px}}

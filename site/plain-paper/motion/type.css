@@ -1,0 +1,16 @@
+/* type: the words stay where they are; only the ruling between them moves. All of it is for the screen, paper keeps paper.css as it is. */
+/* --r and --b are how much of a row's top and bottom line has been drawn. They do not inherit, so a change never reaches the mathematics inside a row. */
+@property --r{syntax:"<number>";inherits:false;initial-value:1}@property --b{syntax:"<number>";inherits:false;initial-value:0}
+@media screen{
+/* a line still being drawn is painted in the place of the border, on the same pixels; when it is whole the class goes and the border itself is back. The ink is dark while it is wet. */
+.ruling{border-color:transparent!important;background:linear-gradient(color-mix(in srgb,var(--line),var(--soft) calc((1 - var(--r))*100%)) 0 0) 0 0/calc(var(--r)*100%) 1px no-repeat border-box,linear-gradient(color-mix(in srgb,var(--line),var(--soft) calc((1 - var(--b))*100%)) 0 0) 0 100%/calc(var(--b)*100%) 1px no-repeat border-box}
+/* the theorem under the pointer: its line is drawn over in red. Under the keyboard the outline says it already. */
+.thm summary{position:relative}.thm summary::before{content:"";position:absolute;inset:-1px 0 auto;height:1px;background:var(--red);transform:scaleX(0);transform-origin:0 0;pointer-events:none}
+.thm summary:active::before{transform:none}.thm summary:is(:focus-visible,:active)::after{color:var(--red)}@media (hover:hover){.thm summary:hover::before{transform:none}}.thm summary:focus-visible::before{transform:scaleX(0)}
+.thm summary:focus-visible .hd{text-decoration:underline;text-decoration-color:var(--red);text-decoration-thickness:1px;text-underline-offset:.2em}
+/* the words of a theorem or a problem do not fade in */
+:is(.thm[open] .body,.pr){animation:none!important}.thm.shut summary::after{content:"+";content:"+" / ""}
+@media (prefers-reduced-motion:no-preference){.thm summary::before{transition:transform .2s cubic-bezier(.2,.8,.3,1)}
+/* only the height moves, and it turns round if you change your mind; type.js does the same where the browser cannot */
+@supports (interpolate-size:allow-keywords) and selector(::details-content){.thm{interpolate-size:allow-keywords}.thm::details-content{height:0;overflow-y:clip;transition:height .34s cubic-bezier(.25,.5,.2,1),content-visibility .34s allow-discrete}.thm[open]::details-content{height:auto}}}
+}

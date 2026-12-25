@@ -1,0 +1,10 @@
+/* Figure 9: the form, the board and the caption stand still together while the scroll plays the figure. --pin is what they measure together, so that they sit in the middle of the window. */
+#fig-ohm{--stage:clamp(300px,calc(100vh - 190px),640px);--pin:calc(var(--stage) + 122px);--run:320vh}
+#fig-ohm .stage{height:var(--stage)}
+#fig-ohm figcaption{min-height:2.84em}
+/* parts come and go through white at the edges, and the board seen from near ends in it: the picture has no frame */
+#fig-ohm .stage::after{content:"";position:absolute;inset:0;z-index:2;pointer-events:none;background:linear-gradient(to right,#fff,#fff0 6%,#fff0 94%,#fff),linear-gradient(to bottom,#fff,#fff0 5%,#fff0 95%,#fff)}
+@media (max-width:700px){#fig-ohm{--stage:clamp(240px,calc(100vh - 340px),320px);--pin:calc(var(--stage) + 160px);--run:270vh}#fig-ohm figcaption{min-height:4.3em}}
+#fig-ohm .still img{object-fit:contain}
+/* with reduced motion the figure is the finished counter, so the still of the first circuit does not come before it */
+@media (prefers-reduced-motion:reduce){#fig-ohm [data-state=loading] .still{visibility:hidden}}

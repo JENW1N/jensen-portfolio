@@ -1,0 +1,5 @@
+/* numbers: the red line under the open problem, while it is still on its way there */
+@media screen{.idx{position:relative}}
+.idx .finger{display:none;position:absolute;left:0;top:0;width:1px;height:2px;background:var(--red);transform-origin:0 0;pointer-events:none}
+.idx.seeking .finger{display:block}.idx.seeking .on{border-color:transparent}
+@media print{.idx .finger{display:none!important}}

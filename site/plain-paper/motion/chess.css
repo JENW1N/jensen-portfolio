@@ -1,0 +1,4 @@
+/* chess: the board and its queens (Figure 3) */
+#fig-queens .stage{height:clamp(420px,68vh,680px)}#fig-queens :is(canvas,.still){top:-24px;left:-18px;right:auto;bottom:auto;width:calc(100% + 36px);height:calc(100% + 24px)}/* room for a queen lifted at the far corner and for those who wait at the side */#fig-queens .ink{cursor:grab}#fig-queens .still img{object-fit:contain}#fig-queens figcaption{min-height:4.4em}#queens-say{font-variant-numeric:lining-nums tabular-nums}
+@media (max-width:1080px){#fig-queens .stage{height:min(62vw,68vh)}}
+@media (max-width:700px){#fig-queens .stage{height:76vw}#fig-queens figcaption{min-height:7.2em}}

@@ -1,0 +1,19 @@
+// What the small scenes share: a renderer on a white page, a sun with a soft shadow, a view that always holds the whole build, and a loop that runs only while the scene is on screen.
+import * as T from '../lib/three/three.module.min.js';
+export const V = (x = 0, y = 0, z = 0) => new T.Vector3(x, y, z), breathe = () => new Promise(r => requestAnimationFrame(() => setTimeout(r))), chance = seed => () => { seed = seed + 0x6D2B79F5 | 0; let t = Math.imul(seed ^ seed >>> 15, 1 | seed); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; };
+export const picture = (u, { colour = true, pixels = false } = {}) => new T.TextureLoader().loadAsync(new URL('../assets/' + u, import.meta.url).href).then(t => { if (colour) t.colorSpace = T.SRGBColorSpace; if (pixels) { t.magFilter = t.minFilter = T.NearestFilter; t.generateMipmaps = false; } else t.anisotropy = 8; return t; });
+export function small(stage, { sun: s, shadow, floor, strength = 2.2, dark = .2, map = 2048, sky = 1.5 }) {
+  const cv = stage.querySelector('canvas'), R = new T.WebGLRenderer({ canvas: cv, antialias: true, alpha: true }); R.setClearColor(0, 0); R.shadowMap.enabled = true; R.shadowMap.type = T.PCFSoftShadowMap; R.toneMapping = T.NoToneMapping;
+  const scene = new T.Scene(), cam = new T.OrthographicCamera(-1, 1, 1, -1, .1, 200); if (sky) scene.add(new T.HemisphereLight('#ffffff', '#d8d2c8', sky)); const sun = new T.DirectionalLight('#fff', strength); sun.position.set(...s); sun.castShadow = true; sun.shadow.mapSize.set(map, map); sun.shadow.radius = 4; Object.assign(sun.shadow.camera, { left: -shadow, right: shadow, top: shadow, bottom: -shadow, near: 1, far: shadow * 6 }); scene.add(sun, sun.target);
+  if (floor !== undefined) { const f = new T.Mesh(new T.PlaneGeometry(shadow * 8, shadow * 8), new T.ShadowMaterial({ color: '#3a3026', opacity: dark })); f.rotation.x = -Math.PI / 2; f.position.y = floor; f.receiveShadow = true; scene.add(f); }
+  let W = 0, H = 0, on = false, frame = 0, drawn = false, last = 0, dirty = true, half = false; const me = { T, R, scene, cam, sun, cv, live: false, draw() {}, get w() { return W; }, get h() { return H; },
+    // look at a from the direction d; the points of `hold` stay inside, with a margin
+    look(a, d, hold, pad = 1.05, dx = 0, dy = 0) { cam.position.copy(a).addScaledVector(d, 80); cam.lookAt(a); cam.updateMatrixWorld(); let x0 = 1e9, x1 = -1e9, y0 = 1e9, y1 = -1e9; const v = V(); for (const p of hold) { v.copy(p).applyMatrix4(cam.matrixWorldInverse); x0 = Math.min(x0, v.x); x1 = Math.max(x1, v.x); y0 = Math.min(y0, v.y); y1 = Math.max(y1, v.y); } const u = Math.max((y1 - y0) / 2, (x1 - x0) / 2 * H / W) * pad, x = (x0 + x1) / 2 + dx * u, y = (y0 + y1) / 2 + dy * u; cam.top = y + u; cam.bottom = y - u; cam.left = x - u * W / H; cam.right = x + u * W / H; cam.updateProjectionMatrix(); },
+    px(p) { const v = p.clone().project(cam); return [(v.x + 1) / 2 * W, (1 - v.y) / 2 * H]; },
+    paint(dt = 0) { const w = cv.clientWidth, h = cv.clientHeight; if (!w || !h) return; if (w !== W || h !== H) { W = w; H = h; R.setPixelRatio(Math.min(devicePixelRatio || 1, 2)); R.setSize(w, h, false); me.sized?.(); } dirty = false; me.draw(dt); R.render(scene, cam); drawn = true; },
+    ask() { dirty = true; if (on && !frame) frame = requestAnimationFrame(loop); },
+    drawn: () => drawn, play(v) { if (v === on) return; on = v; if (on) { last = performance.now(); me.ask(); } } };
+  // when nothing but the water or the grass is moving, every second frame is enough
+  const loop = now => { frame = 0; if (!on) return; if (me.live) frame = requestAnimationFrame(loop); half = !half; if (!dirty && half) return; const dt = Math.min(.06, (now - last) / 1000); last = now; me.paint(dt); };
+  new ResizeObserver(() => me.ask()).observe(stage); cv.addEventListener('webglcontextrestored', () => me.ask()); return me;
+}

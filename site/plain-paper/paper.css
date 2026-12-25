@@ -1,0 +1,90 @@
+/* Plain Paper. Bona Nova for the text, Familjen Grotesk for captions and controls, Euler for the mathematics. */
+@font-face{font-family:Bona;src:url(fonts/bona.woff2);font-display:swap}@font-face{font-family:Bona;font-style:italic;src:url(fonts/bona-i.woff2);font-display:swap}@font-face{font-family:Bona;font-weight:700;src:url(fonts/bona-b.woff2);font-display:swap}
+@font-face{font-family:Fam;font-weight:400 700;src:url(fonts/fam.woff2);font-display:swap}@font-face{font-family:Euler;src:url(fonts/euler.woff2);font-display:swap}
+:root{color-scheme:light;--ink:#1b1713;--soft:#6a625a;--line:#ddd8d1;--red:#d2281c;--m:max(clamp(20px,4.4vw,72px),calc((100vw - 236px - 68rem)/2));--nav:clamp(170px,16vw,236px);--gap:clamp(28px,4vw,64px);--col:min(43rem,calc(100vw - 2*var(--m) - var(--nav) - var(--gap) - 11.5rem));--wide:min(calc(100vw - 2*var(--m) - var(--nav)),68rem)}
+*{box-sizing:border-box}html{scroll-padding-top:32px;-webkit-text-size-adjust:100%}@media (prefers-reduced-motion:no-preference){html{scroll-behavior:smooth}}
+body{margin:0;background:#fff;color:var(--ink);font:400 clamp(18.5px,1.42vw,21px)/1.5 Bona,Georgia,serif;font-variant-numeric:lining-nums;overflow-x:clip}
+a{color:inherit;text-decoration-line:underline;text-decoration-color:var(--red);text-decoration-thickness:1px;text-underline-offset:.2em}a:hover{color:var(--red)}
+:focus-visible{outline:2px solid var(--red);outline-offset:3px;border-radius:1px}
+.skip{position:absolute;left:-999px}.skip:focus{left:12px;top:12px;background:#fff;z-index:9;padding:8px}
+b{font-weight:700}p{margin:0 0 .8em}p,dd,li{text-wrap:pretty}h1,h2,h3{font-weight:400;text-wrap:balance}
+math{font-family:Euler,"Latin Modern Math",math;font-size:.97em;font-style:normal}math[display=block]{margin:.7em 0;font-size:1.08em}math .fn{font-style:normal}.nb{white-space:nowrap}
+
+/* the grid: contents on the left, text beside it */
+.top,main{margin-left:calc(var(--m) + var(--nav));margin-right:var(--m)}
+.top{padding-top:clamp(30px,6.4vh,64px);display:grid;grid-template-columns:var(--col) 1fr;column-gap:var(--gap);align-items:end}
+h1{font-size:clamp(44px,6.5vw,100px);line-height:.94;letter-spacing:-.022em;margin:0 0 0 -.03em;grid-column:1/-1}
+.aff,.ways{font:400 16px/1.45 Fam,Arial,sans-serif;margin:16px 0 0}.aff{color:var(--soft)}
+main>section>*{max-width:var(--col)}.abs{margin-top:clamp(16px,2.6vh,26px)}.abs p{margin:0;text-wrap:pretty}
+.toc{position:sticky;top:0;float:left;width:var(--nav);margin-left:var(--m);height:0;font:400 15px/1.3 Fam,Arial,sans-serif;z-index:3}.toc ol{list-style:none;margin:0;padding:0}.toc{padding-top:clamp(36px,7vh,72px)}.toc ol{position:relative}
+.toc a{display:block;padding:4.5px 0;text-decoration:none;color:var(--soft);transition:color .2s}.toc a:hover,.toc a[aria-current]{color:var(--ink)}
+section{margin-top:clamp(64px,10vh,112px)}section.abs{margin-top:clamp(14px,2.2vh,24px)}
+h2{font-size:clamp(32px,3.3vw,50px);line-height:1.05;letter-spacing:-.015em;margin:0 0 .5em}h3{font-size:1.25em;margin:1.4em 0 .5em}
+
+/* recognition, theorems */
+/* text in the column, what it is about in the right margin, on the same line as the addresses at the top */
+main>section>:is(.used,.thm,.more,.also,#problems){max-width:var(--wide);width:var(--wide)}.pr>:not(.ph),.also dd{max-width:var(--col)}
+.used{list-style:none;margin:0;padding:0}.used li{display:grid;grid-template-columns:var(--col) 1fr;column-gap:var(--gap);align-items:baseline;padding:.72em 0;border-top:1px solid var(--line)}.used li:last-child{border-bottom:1px solid var(--line)}.used p{margin:0;grid-column:1}.used .on{font:400 15px/1.4 Fam,Arial,sans-serif;color:var(--soft)}
+.used b{font-weight:400;font-size:1.16em}
+.thm{border-top:1px solid var(--line)}.thm:last-of-type{border-bottom:1px solid var(--line)}.thm summary{list-style:none;cursor:pointer;padding:.62em 0;display:grid;grid-template-columns:6.9em calc(var(--col) - 6.9em) 1fr auto;align-items:baseline}.thm summary::after{content:"+";content:"+" / "";font:400 21px/1 Fam,Arial,sans-serif;color:var(--soft);width:1em;text-align:right}.thm[open] summary::after{content:"−";content:"−" / ""}.thm summary:hover::after{color:var(--red)}.thm summary::-webkit-details-marker{display:none}.hd{text-wrap:pretty}
+.no{font-weight:700;white-space:nowrap}.tag{font:400 15px/1.4 Fam,Arial,sans-serif;color:var(--soft);padding-left:var(--gap)}.thm summary:hover .hd{text-decoration:underline;text-decoration-color:var(--red);text-decoration-thickness:1px;text-underline-offset:.2em}
+.thm .body{padding:0 0 1em 6.9em;max-width:var(--col)}.st{font-style:italic}.st p{margin:0 0 .5em}.nt{margin:.2em 0 .6em}
+dl{margin:.6em 0 0;font:400 16px/1.45 Fam,Arial,sans-serif}dl div{display:grid;grid-template-columns:5.9em 1fr;padding:.16em 0}dt{color:var(--soft)}dd{margin:0}
+@media (prefers-reduced-motion:no-preference){.thm[open] .body,.pr:not([hidden]){animation:in .32s cubic-bezier(.2,.8,.3,1)}@keyframes in{from{opacity:0;transform:translateY(-6px)}}}
+.more{margin:1.1em 0;display:flex;flex-direction:column;align-items:flex-start}.more .rest{width:100%}.more .mr[aria-expanded=true]{order:2;margin-top:.8em}.more h3,.more .papers{max-width:var(--col)}.ways a+a{margin-left:.55em}.ways br+a{margin-left:0}.mr,.tb{font:400 16px/1.4 Fam,Arial,sans-serif;color:var(--ink);background:none;border:0;padding:6px 0;margin:0;cursor:pointer;text-decoration:underline;text-decoration-color:var(--red);text-decoration-thickness:1px;text-underline-offset:.25em}.mr{font:400 1em/1.4 Bona,Georgia,serif}button,input{font-variant-numeric:lining-nums!important}.mr:hover,.tb:hover{color:var(--red)}
+.more:has(>[aria-expanded=true]){margin-top:-1px}.papers{padding:0;margin:0;list-style:none}.papers li{padding:.3em 0}.papers span{font:400 15px/1.4 Fam,Arial,sans-serif;color:var(--soft)}
+
+/* the 42 */
+.idx{display:flex;flex-wrap:wrap;gap:.1em .62em;margin:1em 0 .9em -.12em;font-size:clamp(23px,2.2vw,33px);line-height:1.22}
+.idx button{font:inherit;background:none;border:0;padding:0 .12em;color:var(--ink);cursor:pointer;font-variant-numeric:lining-nums;border-bottom:2px solid transparent}.idx .c{font-style:italic;color:var(--soft)}.idx button:hover{color:var(--red)}.idx .on{border-color:var(--red)}.idx .tb{font:400 16px/1.4 Fam,Arial,sans-serif;text-decoration:underline;text-decoration-color:var(--red);text-decoration-thickness:1px;align-self:center;padding:6px 0;margin-left:.4em;border:0}
+.pr{border-top:1px solid var(--line);padding:.8em 0 1em}#problems{border-bottom:1px solid var(--line);margin-bottom:1.1em;scroll-margin-top:20px}.ph{display:grid;grid-template-columns:var(--col) 1fr;column-gap:var(--gap);align-items:baseline;margin:0 0 .4em}.ph span{font:400 15px/1.6 Fam,Arial,sans-serif;color:var(--soft)}
+.q p{margin:0 0 .5em}.an{margin-top:.7em}.an b{font-style:normal}.an p{margin:0}.pr{overflow-x:auto;overflow-y:hidden}.cr{color:var(--soft)}
+
+/* a figure that the scroll plays through: it stands still in the window while the page goes by beside it. --run is how much page that takes. */
+.scrub{height:var(--run,280vh)}.scrub>.pin{position:sticky;top:max(16px,calc((100vh - var(--pin,760px))/2))}
+.scrub:has([data-state=failed]){height:auto}@media (prefers-reduced-motion:reduce){.scrub{height:auto}.scrub>.pin{position:static}}@media print{.scrub{height:auto}.scrub>.pin{position:static}}
+/* figures */
+figure{margin:clamp(28px,4.4vh,44px) 0}main>section>figure{max-width:var(--col)}figcaption{font:400 16px/1.42 Fam,Arial,sans-serif;margin-top:14px;max-width:var(--col);text-wrap:pretty}figcaption b{font-weight:700}.live{color:var(--red)}figcaption .tb{padding:0;margin-left:.2em}
+.stage{position:relative;isolation:isolate}
+/* the still holds the place of the live figure until that has drawn; the controls come with it */
+.still{position:absolute;inset:0;z-index:5;pointer-events:none;transition:opacity .35s,visibility .35s}.still img{width:100%;height:100%;object-fit:cover;display:block}#fig-rally .still img,#fig-hands .still img{object-fit:contain}[data-state=ready]>.still{opacity:0;visibility:hidden}.dark .still img{object-position:75% 55%}
+figure:has([data-fig]:not([data-state=ready])) :is(.act,.run){visibility:hidden}figure:has([data-state=failed]) :is(.act,.run,form){display:none!important}
+.ks,figure:has(:is(canvas,svg):focus-visible) .ms{display:none}figure:has(:is(canvas,svg):focus-visible) .ks{display:inline}figure.keys .ms{display:none}figure.keys .ks{display:inline}
+.stage canvas{position:absolute;inset:0;width:100%;height:100%;display:block}.ink{touch-action:pan-y;outline-offset:-3px}
+main>section>figure.wide{max-width:var(--wide);width:var(--wide)}
+.full{margin-left:calc(-1*(var(--m) + var(--nav)));margin-right:calc(-1*var(--m));max-width:none!important}.full figcaption{margin-left:calc(var(--m) + var(--nav));margin-right:var(--m)}
+#fig-rally{margin-top:0;position:relative;z-index:1}#fig-rally .stage{height:clamp(310px,40vh,520px)}#fig-hands .stage{height:clamp(380px,62vh,620px)}
+.fg{margin:1.2em 0 1.6em}.gridbox{max-width:640px}.fg svg{display:block;width:100%;height:auto;cursor:crosshair;touch-action:manipulation;overflow:visible}.ln path{stroke:var(--line);stroke-width:1.2}.dots circle{fill:var(--ink);transition:fill .2s}.dots .in{fill:var(--red)}.bad path{stroke:var(--red);stroke-width:2.5;fill:none}.put circle{fill:#fff;stroke:var(--red);stroke-width:4}.gh{fill:none;stroke:var(--red);stroke-width:2;pointer-events:none}
+svg:focus:not(:focus-visible),canvas:focus:not(:focus-visible){outline:none}svg:focus-visible{outline:2px solid var(--red)}.fg figcaption{min-height:6em}
+.pair{display:grid;grid-template-columns:1254fr 1086fr;column-gap:28px}.pair img{width:100%;height:clamp(320px,64vh,620px);object-fit:cover;object-position:30% 62%;display:block}.pair img+img{object-position:50% 20%}.pair figcaption{grid-column:1/-1}
+#ohm-form{font-size:clamp(22px,2.3vw,34px);display:flex;flex-wrap:wrap;align-items:baseline;gap:.1em .45em;margin-bottom:.4em}#ohm-in{font:italic 400 1em/1.3 Bona,Georgia,serif;color:var(--ink);border:0;border-bottom:2px solid var(--red);background:none;padding:0 .1em;width:11.2em;max-width:100%;border-radius:0}#ohm-form .try{font:400 16px/1.4 Fam,Arial,sans-serif;color:var(--soft)}
+#fig-ohm .stage{height:clamp(320px,60vh,600px);overflow:hidden}
+.dark .stage{height:clamp(340px,60vh,600px);background:#0E0203;overflow:hidden;color:#E9E0CE}.veil{position:absolute;inset:0;background:#0E0203;opacity:0;pointer-events:none;z-index:3}/* start and stop: one row under the picture, the same button as everywhere */
+.run{display:flex;min-height:40px;margin-top:8px}.run .tb{font-size:20px;position:static!important;transform:none!important}.run [hidden]{display:none}#game-say{font:400 16px/1.42 Fam,Arial,sans-serif;padding-top:8px;margin-left:1.2em}#game-say:empty{display:none}.run+figcaption{margin-top:8px}
+.dark .stage>div:first-child button{font:400 18px/1.2 Fam,Arial,sans-serif!important}.dark .stage:not(.live)>div:first-child button{display:none}
+#fig-game .stage{height:clamp(420px,62vh,640px);overflow:hidden}
+main>section>.two{display:grid;grid-template-columns:1fr 1fr;gap:28px;max-width:var(--wide);width:var(--wide)}.two figure{margin:10px 0 0}.two img{width:100%;height:auto;display:block}
+.also{font:inherit;margin:0}.also>div{grid-template-columns:12.4em 1fr;padding:.62em 0;border-top:1px solid var(--line)}.also dt{color:inherit}.also>div:last-child{border-bottom:1px solid var(--line)}
+.mail{font-size:1.4em}.tp{display:none}@media (pointer:coarse){.kb,.ck{display:none}.tp{display:inline}}main{padding-bottom:18vh}
+
+@media (max-width:1080px){:root{--nav:0px;--col:43rem;--m:clamp(20px,6vw,72px)}html{scroll-padding-top:24px}.top{display:block}.ways{margin-top:8px}
+.toc{display:none}
+#fig-rally .stage{height:calc(100vw/3.28)}#fig-hands .stage{height:50vw}
+.used li{grid-template-columns:1fr auto}.used p{grid-column:1/-1}.thm summary{grid-template-columns:6.9em 1fr auto auto}.ph{grid-template-columns:1fr auto}main>section>:is(.used,.thm,.more,.also,#problems){max-width:var(--col);width:auto}}
+@media (max-width:700px){.dark .still img{object-position:50% 63.5%}.aff{margin-top:12px}.ways{margin-top:4px;line-height:1.3}.ways a{display:inline-block;padding:9px 0;min-width:24px}.ways a+a{margin-left:18px}.ways br+a{margin-left:0}.thm summary{grid-template-columns:1fr auto auto}.thm summary::after{grid-row:1;grid-column:3}.thm .hd{grid-column:1/-1;grid-row:2}.thm .tag{padding:0}.thm .body{padding-left:0}.used li{display:block}.used .on{display:block;margin:5px 0 7px}
+dl:not(.also) dd:has(a){line-height:2}dl:not(.also) dd a{padding:5px 0}#e1101 math[display=block]{font-size:.86em}dl:not(.also) div{align-items:baseline}.idx{gap:.16em .5em}.idx button{padding:.1em .14em}
+#fig-rally .stage{height:calc(100vw/1.98)}#fig-hands .stage{height:56vw}.pair{grid-template-columns:1fr}.pair img{height:auto;object-fit:contain}.pair img+img{margin-top:16px}.two,main>section>.two{grid-template-columns:1fr}.also>div{grid-template-columns:1fr}.also dt{font-weight:700}
+.dark .stage{height:min(60vh,460px)}#fig-game .stage{height:440px}#game-run{min-height:52px}#fig-ohm .stage{height:340px}figcaption,dl,.aff,.ways,.used .on,.tag{font-size:15.5px}}
+/* on paper: the short form, a few pages */
+@page{margin:15mm 16mm}
+@media print{:root{--col:100%;--wide:100%}*{animation:none!important;transition:none!important}.toc,.skip,.mr,.tb,.live,.act,.np,main>section>figure,.fg,.two img,.two b,#problems,.thm :is(.st,.nt),.thm summary::after{display:none!important}
+body{font-size:10.5pt;line-height:1.38}.top,main,.full,.full figcaption{margin-left:0;margin-right:0}main{padding:0}.top{display:grid;grid-template-columns:1fr auto;padding:0}h1{font-size:34pt}.aff,.ways,figcaption,dl{font-size:9pt}.aff,.ways{margin-top:6pt}
+section{margin-top:20pt}h2{font-size:18pt;margin-bottom:.35em;break-after:avoid}h3{font-size:12pt;margin:1em 0 .3em;break-after:avoid}
+#fig-rally{margin:8pt 0 0;break-inside:avoid}#fig-rally .stage{height:44mm!important;aspect-ratio:auto!important}#fig-rally canvas{display:none}.still{position:static;opacity:1!important;visibility:visible!important}.still,.still img{height:44mm}
+.rest[hidden]{display:block!important}.used li{grid-template-columns:1fr auto;padding:.4em 0;break-inside:avoid}.used p{grid-column:1/-1}.used .on,.tag,.papers span{font-size:9pt}
+.thm{break-inside:avoid}.thm summary{grid-template-columns:7em 1fr auto;padding:.35em 0 .1em}.thm .tag{padding-left:1.5em}.thm::details-content{display:block;content-visibility:visible;height:auto}.thm .body{opacity:1!important;transform:none!important;padding:0 0 .4em 7em}.thm dl{margin:0}dl div{padding:0;break-inside:avoid}.thm dl{display:flex;flex-wrap:wrap;gap:0 1.6em}.thm dl div{display:flex;gap:.5em}main>section>.two{display:block;width:auto}.two figure{margin:0 0 .6em}.two figcaption{margin:0;font:inherit;max-width:none}.idx .on{border-color:transparent}.idx .c{color:inherit}.more{display:block;margin:0}
+.idx{font-size:13pt;gap:.1em .7em}.also{font-size:10.5pt}.also>div{grid-template-columns:12em 1fr;padding:.4em 0}.mail{font-size:1em}}
+
+/* figure 11: the row under the table holds Play and the opponent, and during a match Stop, Mute and what to do next */
+#game-run{align-items:baseline;gap:0 1.1em}#game-levels:not([hidden]){display:flex;gap:0 .95em}#game-levels .tb{font-size:16px;color:var(--soft);text-decoration-color:transparent}#game-levels .tb:hover{color:var(--red)}#game-levels [aria-pressed=true]{color:var(--ink);text-decoration-color:var(--red)}#game-say{flex:1;margin:0;padding:0}
+@media (max-width:700px){#game-say{font-size:15px;line-height:1.3}}

@@ -1,0 +1,2 @@
+/* Figures 9 and 10: the link is the window and keeps its size, the picture moves behind it. cards.js adds .view only when there is motion; otherwise the whole picture simply stays. */
+@media screen{.view{display:block;overflow:hidden}.view>img{transform-origin:0 0}}

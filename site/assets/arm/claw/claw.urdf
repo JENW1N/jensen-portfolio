@@ -1,0 +1,109 @@
+<?xml version="1.0"?>
+<!--
+  AURORA, the arm with the claw on. Designed and built by Grant Huffman and Jensen Kohlmeyer.
+
+  Metres, radians, z up. Link and joint frames up to the wrist come from the arm's own xacro. The claw, its connector and both of its
+  servos sit where the saved Fusion assembly has them (see pair.json next door). With every joint at 0 this file reproduces that assembly.
+
+  Joint limits: the first five are the ranges the arm uses in our simulator.
+  gripper: the jaw's real travel was never written down, so this range comes from the shapes. The lower limit (-5.2 degrees) is where the two
+  jaws just meet without passing into each other. The upper limit (90 degrees)
+  is a choice: the jaw stays clear of the cage and the wrist well past it.
+  Zero is the closed pose saved in the CAD.
+
+  Meshes are the original print parts, thinned for the web. No masses: add your own before you simulate it.
+-->
+<robot name="aurora_claw_arm">
+  <material name="ink"><color rgba="0.10 0.075 0.125 1"/></material>
+  <material name="servo"><color rgba="0.20 0.17 0.25 1"/></material>
+  <material name="clay"><color rgba="0.796 0.490 0.369 1"/></material>
+  <material name="milk"><color rgba="1 0.965 0.925 1"/></material>
+  <link name="base_link">
+    <visual name="base_link"><origin xyz="0 0 0" rpy="0 0 0"/><geometry><mesh filename="meshes/base_link.stl"/></geometry><material name="milk"/></visual>
+    <collision><origin xyz="0 0 0" rpy="0 0 0"/><geometry><mesh filename="meshes/base_link.stl"/></geometry></collision>
+  </link>
+  <joint name="yaw_servo_mount" type="fixed">  <!-- Rigid 3 -->
+    <parent link="base_link"/><child link="component1_1"/><origin xyz="0.028843 -0.007089 0.00826" rpy="0 0 0"/>
+  </joint>
+  <link name="component1_1">
+    <visual name="component1_1"><origin xyz="-0.028843 0.007089 -0.00826" rpy="0 0 0"/><geometry><mesh filename="meshes/component1_1.stl"/></geometry><material name="servo"/></visual>
+    <collision><origin xyz="-0.028843 0.007089 -0.00826" rpy="0 0 0"/><geometry><mesh filename="meshes/component1_1.stl"/></geometry></collision>
+  </link>
+  <joint name="base_yaw" type="revolute">  <!-- Revolute 4 -->
+    <parent link="component1_1"/><child link="component2_1"/><origin xyz="0.023355 0 0.036702" rpy="0 0 0"/>
+    <axis xyz="0 0 1"/><limit lower="-1.9199" upper="1.9199" effort="0" velocity="7.87"/>
+  </joint>
+  <link name="component2_1">
+    <visual name="component2_1"><origin xyz="-0.052198 0.007089 -0.044962" rpy="0 0 0"/><geometry><mesh filename="meshes/component2_1.stl"/></geometry><material name="ink"/></visual>
+    <collision><origin xyz="-0.052198 0.007089 -0.044962" rpy="0 0 0"/><geometry><mesh filename="meshes/component2_1.stl"/></geometry></collision>
+  </link>
+  <joint name="shoulder_servo_mount" type="fixed">  <!-- Rigid 5 -->
+    <parent link="component2_1"/><child link="component3_1"/><origin xyz="0.094466 -0.006363 0.021536" rpy="0 0 0"/>
+  </joint>
+  <link name="component3_1">
+    <visual name="component3_1"><origin xyz="-0.146664 0.013452 -0.066498" rpy="0 0 0"/><geometry><mesh filename="meshes/component3_1.stl"/></geometry><material name="servo"/></visual>
+    <collision><origin xyz="-0.146664 0.013452 -0.066498" rpy="0 0 0"/><geometry><mesh filename="meshes/component3_1.stl"/></geometry></collision>
+  </link>
+  <joint name="shoulder" type="revolute">  <!-- Revolute 6 -->
+    <parent link="component3_1"/><child link="component4_1"/><origin xyz="-0.052092 -0.012058 -0.009817" rpy="0 0 0"/>
+    <axis xyz="0.00924 -0.999957 -0.000111"/><limit lower="-1.6581" upper="1.6581" effort="0" velocity="7.87"/>
+  </joint>
+  <link name="component4_1">
+    <visual name="component4_1"><origin xyz="-0.094572 0.02551 -0.056681" rpy="0 0 0"/><geometry><mesh filename="meshes/component4_1.stl"/></geometry><material name="ink"/></visual>
+    <collision><origin xyz="-0.094572 0.02551 -0.056681" rpy="0 0 0"/><geometry><mesh filename="meshes/component4_1.stl"/></geometry></collision>
+  </link>
+  <joint name="elbow_servo_mount" type="fixed">  <!-- Rigid 8 -->
+    <parent link="component4_1"/><child link="component5_1"/><origin xyz="0.010166 -0.209013 0.087277" rpy="0 0 0"/>
+  </joint>
+  <link name="component5_1">
+    <visual name="component5_1"><origin xyz="-0.104738 0.234523 -0.143958" rpy="0 0 0"/><geometry><mesh filename="meshes/component5_1.stl"/></geometry><material name="servo"/></visual>
+    <collision><origin xyz="-0.104738 0.234523 -0.143958" rpy="0 0 0"/><geometry><mesh filename="meshes/component5_1.stl"/></geometry></collision>
+  </link>
+  <joint name="elbow" type="revolute">  <!-- Revolute 9 -->
+    <parent link="component5_1"/><child link="component6_1"/><origin xyz="0.017873 0.208466 0.065129" rpy="0 0 0"/>
+    <axis xyz="0.009129 -0.999958 -0.000111"/><limit lower="-1.9199" upper="1.9199" effort="0" velocity="7.87"/>
+  </joint>
+  <link name="component6_1">
+    <visual name="component6_1"><origin xyz="-0.122611 0.026057 -0.209087" rpy="0 0 0"/><geometry><mesh filename="meshes/component6_1.stl"/></geometry><material name="clay"/></visual>
+    <collision><origin xyz="-0.122611 0.026057 -0.209087" rpy="0 0 0"/><geometry><mesh filename="meshes/component6_1.stl"/></geometry></collision>
+  </link>
+  <joint name="wrist_servo_mount" type="fixed">  <!-- Rigid 10 -->
+    <parent link="component6_1"/><child link="component7_1"/><origin xyz="0.210512 -0.207175 -0.006994" rpy="0 0 0"/>
+  </joint>
+  <link name="component7_1">
+    <visual name="component7_1"><origin xyz="-0.333123 0.233232 -0.202093" rpy="0 0 0"/><geometry><mesh filename="meshes/component7_1.stl"/></geometry><material name="servo"/></visual>
+    <collision><origin xyz="-0.333123 0.233232 -0.202093" rpy="0 0 0"/><geometry><mesh filename="meshes/component7_1.stl"/></geometry></collision>
+  </link>
+  <joint name="wrist_pitch" type="revolute">  <!-- Revolute 16 -->
+    <parent link="component7_1"/><child link="claw_wrist"/><origin xyz="-0.037088 0.207895 0.006994" rpy="0 0 0"/>
+    <axis xyz="-0.009018 0.999959 0.000111"/><limit lower="-2.3562" upper="2.3562" effort="0" velocity="7.87"/>
+  </joint>
+  <link name="claw_wrist">
+    <visual name="claw_wrist_connector"><origin xyz="0.000165729177 -1.90539363e-05 0.000225993762" rpy="1.57090743 1.21632391e-08 0.00912891994"/><geometry><mesh filename="meshes/claw_wrist_connector.stl"/></geometry><material name="ink"/></visual>
+    <collision><origin xyz="0.000165729177 -1.90539363e-05 0.000225993762" rpy="1.57090743 1.21632391e-08 0.00912891994"/><geometry><mesh filename="meshes/claw_wrist_connector.stl"/></geometry></collision>
+    <visual name="wrist_roll_servo_cage"><origin xyz="0.000165729177 -1.90539363e-05 0.000225993762" rpy="1.57090743 1.21632391e-08 0.00912891994"/><geometry><mesh filename="meshes/wrist_roll_servo_cage.stl"/></geometry><material name="ink"/></visual>
+    <collision><origin xyz="0.000165729177 -1.90539363e-05 0.000225993762" rpy="1.57090743 1.21632391e-08 0.00912891994"/><geometry><mesh filename="meshes/wrist_roll_servo_cage.stl"/></geometry></collision>
+    <visual name="sts_3250_original_step"><origin xyz="0.0531889579 -0.00673509395 0.000241519883" rpy="-1.21632418e-08 0.000111102847 -1.56166741"/><geometry><mesh filename="meshes/sts_3250_original_step.stl"/></geometry><material name="servo"/></visual>
+    <collision><origin xyz="0.0531889579 -0.00673509395 0.000241519883" rpy="-1.21632418e-08 0.000111102847 -1.56166741"/><geometry><mesh filename="meshes/sts_3250_original_step.stl"/></geometry></collision>
+  </link>
+  <joint name="wrist_roll" type="revolute">  <!-- the output shaft of the servo in claw_wrist -->
+    <parent link="claw_wrist"/><child link="claw_body"/><origin xyz="0.0626264422 0.0188728413 0.000263330347" rpy="0 0 0"/>
+    <axis xyz="0.999958332 0.00912879315 -1.21632417e-08"/><limit lower="-2.9671" upper="2.9671" effort="0" velocity="7.87"/>
+  </joint>
+  <link name="claw_body">
+    <visual name="claw_servo_cage"><origin xyz="2.21568547e-06 -0.00024270383 6.88236003e-06" rpy="1.57079634 -0.000111102847 1.57992525"/><geometry><mesh filename="meshes/claw_servo_cage.stl"/></geometry><material name="ink"/></visual>
+    <collision><origin xyz="2.21568547e-06 -0.00024270383 6.88236003e-06" rpy="1.57079634 -0.000111102847 1.57992525"/><geometry><mesh filename="meshes/claw_servo_cage.stl"/></geometry></collision>
+    <visual name="claw_fixed_jaw"><origin xyz="2.21568547e-06 -0.00024270383 6.88236003e-06" rpy="1.57079634 -0.000111102847 1.57992525"/><geometry><mesh filename="meshes/claw_fixed_jaw.stl"/></geometry><material name="ink"/></visual>
+    <collision><origin xyz="2.21568547e-06 -0.00024270383 6.88236003e-06" rpy="1.57079634 -0.000111102847 1.57992525"/><geometry><mesh filename="meshes/claw_fixed_jaw.stl"/></geometry></collision>
+    <visual name="sts_3250_original_step"><origin xyz="0.0180891585 0.0230009052 0.00870443798" rpy="1.57079631 0.000111102847 -1.56166741"/><geometry><mesh filename="meshes/sts_3250_original_step.stl"/></geometry><material name="servo"/></visual>
+    <collision><origin xyz="0.0180891585 0.0230009052 0.00870443798" rpy="1.57079631 0.000111102847 -1.56166741"/><geometry><mesh filename="meshes/sts_3250_original_step.stl"/></geometry></collision>
+  </link>
+  <joint name="gripper" type="revolute">  <!-- positive opens; 0 is the pose saved in the Fusion assembly -->
+    <parent link="claw_body"/><child link="claw_jaw"/><origin xyz="0.0178371827 0.0485234291 -0.0186843988" rpy="0 0 0"/>
+    <axis xyz="1.02639766e-06 -0.000111098106 0.999999994"/><limit lower="-0.0908" upper="1.5708" effort="0" velocity="7.87"/>
+  </joint>
+  <link name="claw_jaw">
+    <visual name="claw_moving_jaw"><origin xyz="0 0 0" rpy="-3.14150165 6.37359383e-05 -0.601736315"/><geometry><mesh filename="meshes/claw_moving_jaw.stl"/></geometry><material name="milk"/></visual>
+    <collision><origin xyz="0 0 0" rpy="-3.14150165 6.37359383e-05 -0.601736315"/><geometry><mesh filename="meshes/claw_moving_jaw.stl"/></geometry></collision>
+  </link>
+</robot>
